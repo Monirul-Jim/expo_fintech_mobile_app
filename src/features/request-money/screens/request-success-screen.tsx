@@ -1,0 +1,41 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { View } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { Button } from '@/components/ui/button';
+import { IconCircle } from '@/components/ui/icon-circle';
+import { ScreenContainer } from '@/components/ui/screen-container';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { formatMoney, money } from '@/types/money';
+import type { Recipient } from '@/types/user';
+
+export type RequestSuccessScreenProps = {
+  payer: Recipient;
+  amountInCents: number;
+};
+
+export function RequestSuccessScreen({ payer, amountInCents }: RequestSuccessScreenProps) {
+  const router = useRouter();
+  const theme = useTheme();
+
+  return (
+    <ScreenContainer scrollable={false}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three }}>
+        <IconCircle size={72} backgroundColor="primaryMuted">
+          <Ionicons name="paper-plane-outline" size={32} color={theme.primary} />
+        </IconCircle>
+
+        <ThemedText type="subtitle" style={{ textAlign: 'center' }}>
+          Request sent!
+        </ThemedText>
+        <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+          {payer.fullName} will be notified to send {formatMoney(money(amountInCents))}
+        </ThemedText>
+      </View>
+
+      <Button label="Done" onPress={() => router.replace('/(app)')} />
+    </ScreenContainer>
+  );
+}

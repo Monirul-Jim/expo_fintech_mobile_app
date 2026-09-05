@@ -1,0 +1,170 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, Switch, View } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Divider } from '@/components/ui/divider';
+import { IconCircle } from '@/components/ui/icon-circle';
+import { ScreenContainer } from '@/components/ui/screen-container';
+import { Surface } from '@/components/ui/surface';
+import { TextField } from '@/components/ui/text-field';
+import { Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { contribute, selectRoundUps } from '@/redux/feature/pocketsSlice';
+import { addScheduledTransfer } from '@/redux/feature/scheduledTransfersSlice';
+import { debit } from '@/redux/feature/walletSlice';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { formatMoney, money } from '@/types/money';
+import type { TransferFrequency } from '@/types/scheduled-transfer';
+import type { Recipient } from '@/types/user';
+
+export type ReviewScreenProps = {
+  recipient: Recipient;
+  amountInCents: number;
+};
+
+export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
+  const router = useRouter();
+  const theme = useTheme();
+  const dispatch = useAppDispatch();
+  const roundUps = useAppSelector(selectRoundUps);
+  const [note, setNote] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [repeatEnabled, setRepeatEnabled] = useState(false);
+  const [frequency, setFrequency] = useState<TransferFrequency>('MONTHLY');
+  const amount = money(amountInCents);
+
+  const spareChangeCents = roundUps.enabled ? (100 - (amountInCents % 100)) % 100 : 0;
+  const totalDebitCents = amountInCents + spareChangeCents;
+
+  const handleConfirm = () => {
+    setIsSubmitting(true);
+    // No backend yet — the API phase will replace this with a real transfer
+    // request guarded by an idempotency key.
+    setTimeout(() => {
+      dispatch(debit(totalDebitCents));
+      if (spareChangeCents > 0) {
+        dispatch(contribute({ id: roundUps.pocketId, amountCents: spareChangeCents }));
+      }
+      if (repeatEnabled) {
+        const nextRunAt = new Date();
+        nextRunAt.setDate(nextRunAt.getDate() + (frequency === 'WEEKLY' ? 7 : 30));
+        dispatch(
+          addScheduledTransfer({
+            id: `sched_${Date.now()}`,
+            recipientId: recipient.id,
+            recipientName: recipient.fullName,
+            amountCents: amountInCents,
+            frequency,
+            nextRunAt: nextRunAt.toISOString(),
+            active: true,
+          }),
+        );
+      }
+      router.replace({
+        pathname: '/send-money/success',
+        params: { recipientId: recipient.id, amountInCents: String(amountInCents) },
+      });
+    }, 600);
+  };
+
+  return (
+    <ScreenContainer>
+      <ThemedText type="subtitle">Review transfer</ThemedText>
+
+      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+        <Avatar name={recipient.fullName} size={64} />
+        <ThemedText type="title" style={{ fontSize: 34, lineHeight: 40 }}>
+          {formatMoney(amount)}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          to {recipient.fullName} ({recipient.handle})
+        </ThemedText>
+      </View>
+
+      <Surface style={{ gap: Spacing.three }}>
+        <DetailRow label="Recipient" value={recipient.fullName} />
+        <Divider />
+        <DetailRow label="Amount" value={formatMoney(amount)} />
+        <Divider />
+        <DetailRow label="Fee" value="Free" />
+        {spareChangeCents > 0 ? (
+          <>
+            <Divider />
+            <DetailRow
+              label="Round-up to Pocket"
+              value={`+${formatMoney(money(spareChangeCents))}`}
+            />
+          </>
+        ) : null}
+      </Surface>
+
+      <TextField
+        label="Note (optional)"
+        placeholder="What's this for?"
+        value={note}
+        onChangeText={setNote}
+      />
+
+      <Surface>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
+          <IconCircle backgroundColor="primaryMuted">
+            <Ionicons name="repeat-outline" size={20} color={theme.primary} />
+          </IconCircle>
+          <View style={{ flex: 1, gap: 2 }}>
+            <ThemedText type="default">Repeat this payment</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Automatically send again
+            </ThemedText>
+          </View>
+          <Switch value={repeatEnabled} onValueChange={setRepeatEnabled} />
+        </View>
+
+        {repeatEnabled ? (
+          <View style={{ flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.three }}>
+            {(['WEEKLY', 'MONTHLY'] as TransferFrequency[]).map((option) => {
+              const active = frequency === option;
+              return (
+                <Pressable
+                  key={option}
+                  onPress={() => setFrequency(option)}
+                  style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    paddingVertical: Spacing.two,
+                    borderRadius: Radius.small,
+                    backgroundColor: active ? theme.primary : theme.backgroundElement,
+                  }}>
+                  <ThemedText type="small" style={{ color: active ? theme.onPrimary : theme.text }}>
+                    {option === 'WEEKLY' ? 'Weekly' : 'Monthly'}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+      </Surface>
+
+      <Button
+        label="Confirm & send"
+        onPress={handleConfirm}
+        loading={isSubmitting}
+        disabled={isSubmitting}
+      />
+    </ScreenContainer>
+  );
+}
+
+function DetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <ThemedText type="small" themeColor="textSecondary">
+        {label}
+      </ThemedText>
+      <ThemedText type="smallBold">{value}</ThemedText>
+    </View>
+  );
+}
