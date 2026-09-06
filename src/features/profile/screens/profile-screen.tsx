@@ -3,15 +3,16 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Avatar } from '@/components/ui/avatar';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
+import { ProfileAvatarPicker } from '@/features/profile/components/profile-avatar-picker';
 import { useTheme } from '@/hooks/use-theme';
-import { logout, selectCurrentUser } from '@/redux/feature/authSlice';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
+import { useAppSelector } from '@/redux/hooks';
+import { signOutUser } from '@/services/auth-service';
 
 type MenuItem = {
   key: string;
@@ -23,7 +24,6 @@ type MenuItem = {
 
 export function ProfileScreen() {
   const theme = useTheme();
-  const dispatch = useAppDispatch();
   const router = useRouter();
   const user = useAppSelector(selectCurrentUser);
 
@@ -40,6 +40,12 @@ export function ProfileScreen() {
         icon: 'shield-checkmark-outline',
         title: 'Security',
         onPress: () => router.push('/security'),
+      },
+      {
+        key: 'documents',
+        icon: 'document-lock-outline',
+        title: 'My verification documents',
+        onPress: () => router.push('/view-documents'),
       },
       {
         key: 'notifications',
@@ -85,7 +91,7 @@ export function ProfileScreen() {
         title: 'Log out',
         tone: 'danger',
         onPress: () => {
-          dispatch(logout());
+          signOutUser().catch(() => {});
           router.replace('/');
         },
       },
@@ -95,7 +101,7 @@ export function ProfileScreen() {
   return (
     <ScreenContainer>
       <View style={{ alignItems: 'center', gap: Spacing.two }}>
-        <Avatar name={user?.fullName ?? 'NexaPay Member'} size={72} />
+        <ProfileAvatarPicker />
         <ThemedText type="subtitle">{user?.fullName ?? 'NexaPay Member'}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {user?.email ?? 'member@nexapay.app'}

@@ -7,9 +7,20 @@ import { Provider } from 'react-redux';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { KycScreen } from '@/features/auth/screens/kyc-screen';
 import { LockScreen } from '@/features/auth/screens/lock-screen';
+import { useAuthBootstrap } from '@/hooks/use-auth-bootstrap';
+import { useBankAccountsBootstrap } from '@/hooks/use-bank-accounts-bootstrap';
+import { useLocalNotificationsBootstrap } from '@/hooks/use-local-notifications-bootstrap';
+import { useNotificationsBootstrap } from '@/hooks/use-notifications-bootstrap';
+import { usePocketsBootstrap } from '@/hooks/use-pockets-bootstrap';
 import { usePreferencesBootstrap } from '@/hooks/use-preferences-bootstrap';
+import { useScheduledTransfersBootstrap } from '@/hooks/use-scheduled-transfers-bootstrap';
 import { useSecurityBootstrap } from '@/hooks/use-security-bootstrap';
-import { selectCurrentUser, selectIsOnboarded } from '@/redux/feature/authSlice';
+import { useWalletBootstrap } from '@/hooks/use-wallet-bootstrap';
+import {
+  selectCurrentUser,
+  selectIsAuthBootstrapped,
+  selectIsOnboarded,
+} from '@/redux/feature/authSlice';
 import { selectSecurity } from '@/redux/feature/securitySlice';
 import { useAppSelector } from '@/redux/hooks';
 import { store } from '@/redux/store';
@@ -30,9 +41,17 @@ function RootNavigator() {
   const colorScheme = useColorScheme();
   const user = useAppSelector(selectCurrentUser);
   const isOnboarded = useAppSelector(selectIsOnboarded);
+  const isAuthBootstrapped = useAppSelector(selectIsAuthBootstrapped);
   const { biometricEnabled, isPreferenceLoaded, isAppUnlocked } = useAppSelector(selectSecurity);
+  useAuthBootstrap();
   useSecurityBootstrap();
   usePreferencesBootstrap();
+  useBankAccountsBootstrap();
+  useNotificationsBootstrap();
+  useLocalNotificationsBootstrap();
+  usePocketsBootstrap();
+  useWalletBootstrap();
+  useScheduledTransfersBootstrap();
 
   const needsOnboarding = !!user && !isOnboarded;
   const isLocked = !!user && isOnboarded && isPreferenceLoaded && biometricEnabled && !isAppUnlocked;
@@ -40,7 +59,7 @@ function RootNavigator() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
-      {needsOnboarding ? (
+      {!isAuthBootstrapped ? null : needsOnboarding ? (
         <KycScreen />
       ) : isLocked ? (
         <LockScreen />
@@ -57,6 +76,7 @@ function RootNavigator() {
             <Stack.Screen name="notifications" />
             <Stack.Screen name="currency" />
             <Stack.Screen name="personal-info" />
+            <Stack.Screen name="view-documents" />
             <Stack.Screen name="help" />
             <Stack.Screen name="pay" />
             <Stack.Screen name="change-pin" />

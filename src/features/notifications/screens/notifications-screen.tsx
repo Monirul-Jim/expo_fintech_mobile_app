@@ -1,19 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, Switch, View } from 'react-native';
+import { FlatList, Pressable, Switch, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { Divider } from '@/components/ui/divider';
+import { EmptyState } from '@/components/ui/empty-state';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
-import { mockNotifications } from '@/features/notifications/mock/notifications';
 import { useTheme } from '@/hooks/use-theme';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
+import { markRead, selectNotifications } from '@/redux/feature/notificationsSlice';
 import { selectPreferences, setPushNotificationsEnabled } from '@/redux/feature/preferencesSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import type { NotificationKind } from '@/types/notification';
-import { formatDayLabel } from '@/utils/date';
+import { markNotificationRead } from '@/services/notification-service';
+import type { AppNotification, NotificationKind } from '@/types/notification';
+import { formatDayLabel, formatTime } from '@/utils/date';
 
 const KIND_ICON: Record<NotificationKind, keyof typeof Ionicons.glyphMap> = {
   transaction: 'swap-horizontal',
@@ -25,40 +29,62 @@ export function NotificationsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
+  const user = useAppSelector(selectCurrentUser);
+  const notifications = useAppSelector(selectNotifications);
   const { pushNotificationsEnabled } = useAppSelector(selectPreferences);
 
+  const handlePress = (notification: AppNotification) => {
+    if (notification.read || !user) return;
+    dispatch(markRead(notification.id));
+    markNotificationRead(notification.id).catch(() => {});
+  };
+
   return (
-    <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+    <ScreenContainer scrollable={false}>
+      <FlatList
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: Spacing.four, paddingBottom: Spacing.six }}
+        data={notifications}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <View style={{ gap: Spacing.four, paddingBottom: Spacing.four }}>
+            <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+              <Ionicons name="chevron-back" size={24} color={theme.text} />
+            </Pressable>
 
-      <ThemedText type="subtitle">Notifications</ThemedText>
+            <ThemedText type="subtitle">Notifications</ThemedText>
 
-      <Surface>
-        <ListRow
-          leading={
-            <IconCircle backgroundColor="primaryMuted">
-              <Ionicons name="notifications-outline" size={20} color={theme.primary} />
-            </IconCircle>
-          }
-          title="Push notifications"
-          subtitle="Get alerts for transactions and security events"
-          trailing={
-            <Switch
-              value={pushNotificationsEnabled}
-              onValueChange={(value) => {
-                dispatch(setPushNotificationsEnabled(value));
-              }}
-            />
-          }
-        />
-      </Surface>
-
-      <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
-        {mockNotifications.map((notification) => (
+            <Surface>
+              <ListRow
+                leading={
+                  <IconCircle backgroundColor="primaryMuted">
+                    <Ionicons name="notifications-outline" size={20} color={theme.primary} />
+                  </IconCircle>
+                }
+                title="Push notifications"
+                subtitle="Get alerts for transactions and security events"
+                trailing={
+                  <Switch
+                    value={pushNotificationsEnabled}
+                    onValueChange={(value) => {
+                      dispatch(setPushNotificationsEnabled(value));
+                    }}
+                  />
+                }
+              />
+            </Surface>
+          </View>
+        }
+        ListEmptyComponent={
+          <EmptyState
+            icon={<Ionicons name="notifications-outline" size={32} color={theme.textSecondary} />}
+            title="No notifications yet"
+            description="Activity on your account will show up here"
+          />
+        }
+        ItemSeparatorComponent={Divider}
+        renderItem={({ item: notification }) => (
           <ListRow
-            key={notification.id}
             leading={
               <IconCircle backgroundColor={notification.read ? 'backgroundElement' : 'primaryMuted'}>
                 <Ionicons
@@ -70,10 +96,14 @@ export function NotificationsScreen() {
             }
             title={notification.title}
             subtitle={notification.body}
+            subtitleNumberOfLines={0}
+            onPress={() => handlePress(notification)}
             trailing={
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'right' }}>
                   {formatDayLabel(notification.occurredAt)}
+                  {'\n'}
+                  {formatTime(notification.occurredAt)}
                 </ThemedText>
                 {!notification.read ? (
                   <View
@@ -88,8 +118,8 @@ export function NotificationsScreen() {
               </View>
             }
           />
-        ))}
-      </Surface>
+        )}
+      />
     </ScreenContainer>
   );
 }

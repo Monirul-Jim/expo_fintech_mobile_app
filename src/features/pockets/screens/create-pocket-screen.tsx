@@ -9,9 +9,12 @@ import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
+import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { addPocket } from '@/redux/feature/pocketsSlice';
-import { useAppDispatch } from '@/redux/hooks';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { createPocket } from '@/services/pocket-service';
 import type { Pocket } from '@/types/pocket';
 
 const ICON_OPTIONS: { icon: keyof typeof Ionicons.glyphMap; color: Pocket['color'] }[] = [
@@ -27,27 +30,41 @@ export function CreatePocketScreen() {
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
+  const user = useAppSelector(selectCurrentUser);
+  const notify = useNotify();
   const [name, setName] = useState('');
   const [goal, setGoal] = useState('');
   const [selected, setSelected] = useState(0);
+  const [isCreating, setIsCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const canCreate = name.trim().length > 0;
+  const canCreate = name.trim().length > 0 && !isCreating;
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
+    if (!user) return;
     const option = ICON_OPTIONS[selected];
     const targetCents = goal ? Math.round(parseFloat(goal) * 100) : undefined;
 
-    dispatch(
-      addPocket({
-        id: `pocket_${Date.now()}`,
+    setIsCreating(true);
+    setError(null);
+    try {
+      const pocket = await createPocket(user.id, {
         name: name.trim(),
         icon: option.icon,
         color: option.color,
-        savedCents: 0,
         targetCents,
-      }),
-    );
-    router.back();
+      });
+      dispatch(addPocket(pocket));
+      router.back();
+      notify({
+        kind: 'transaction',
+        title: 'Pocket created',
+        body: `You created a new pocket called ${pocket.name}`,
+      });
+    } catch (createError) {
+      setError(createError instanceof Error ? createError.message : 'Could not create this pocket.');
+      setIsCreating(false);
+    }
   };
 
   return (
@@ -85,7 +102,13 @@ export function CreatePocketScreen() {
         </View>
       </View>
 
-      <Button label="Create pocket" onPress={handleCreate} disabled={!canCreate} />
+      {error ? (
+        <ThemedText type="small" themeColor="danger">
+          {error}
+        </ThemedText>
+      ) : null}
+
+      <Button label="Create pocket" onPress={handleCreate} loading={isCreating} disabled={!canCreate} />
     </ScreenContainer>
   );
 }

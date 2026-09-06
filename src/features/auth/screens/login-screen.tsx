@@ -14,15 +14,14 @@ import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { loginSchema, type LoginFormValues } from '@/features/auth/validation/schemas';
 import { useTheme } from '@/hooks/use-theme';
-import { completeOnboarding, setUser } from '@/redux/feature/authSlice';
-import { useAppDispatch } from '@/redux/hooks';
+import { getAuthErrorMessage, signInWithEmail } from '@/services/auth-service';
 import { showComingSoon } from '@/utils/alerts';
 
 export function LoginScreen() {
   const router = useRouter();
-  const dispatch = useAppDispatch();
   const theme = useTheme();
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     control,
@@ -34,21 +33,14 @@ export function LoginScreen() {
   });
 
   const onSubmit = async (values: LoginFormValues) => {
-    // No backend yet — the API phase wires this to a real auth request.
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    dispatch(
-      setUser({
-        user: {
-          id: 'user_local',
-          fullName: values.email.split('@')[0].replace(/[._]/g, ' '),
-          email: values.email,
-          phone: '',
-        },
-      }),
-    );
-    // Returning users have already completed KYC in a prior session.
-    dispatch(completeOnboarding());
-    router.replace('/(app)');
+    setFormError(null);
+    try {
+      await signInWithEmail(values.email, values.password);
+      // The auth-state listener updates the store; the root layout swaps to the app stack.
+      router.replace('/(app)');
+    } catch (error) {
+      setFormError(getAuthErrorMessage(error as Error));
+    }
   };
 
   return (
@@ -120,6 +112,12 @@ export function LoginScreen() {
           </ThemedText>
         </View>
       </View>
+
+      {formError ? (
+        <ThemedText type="small" themeColor="danger">
+          {formError}
+        </ThemedText>
+      ) : null}
 
       <Button label="Log in" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
 

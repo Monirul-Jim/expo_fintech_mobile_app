@@ -10,12 +10,12 @@ import { EXCHANGE_RATES_FROM_USD } from '@/constants/exchange-rates';
 import { Radius, Spacing } from '@/constants/theme';
 import { BalanceCard } from '@/features/dashboard/components/balance-card';
 import { QuickActions, type QuickAction } from '@/features/dashboard/components/quick-actions';
-import { mockNotifications } from '@/features/notifications/mock/notifications';
 import { PocketCard } from '@/features/pockets/components/pocket-card';
 import { TransactionRow } from '@/features/transactions/components/transaction-row';
 import { mockTransactions } from '@/features/transactions/mock/transactions';
 import { useTheme } from '@/hooks/use-theme';
 import { selectCurrentUser } from '@/redux/feature/authSlice';
+import { selectUnreadNotificationCount } from '@/redux/feature/notificationsSlice';
 import { selectPockets } from '@/redux/feature/pocketsSlice';
 import { selectPreferences } from '@/redux/feature/preferencesSlice';
 import { selectWallet } from '@/redux/feature/walletSlice';
@@ -31,7 +31,7 @@ export function DashboardScreen() {
   const { currency } = useAppSelector(selectPreferences);
   const firstName = user?.fullName.split(' ')[0] ?? 'there';
   const recentTransactions = mockTransactions.slice(0, 4);
-  const unreadCount = mockNotifications.filter((notification) => !notification.read).length;
+  const unreadCount = useAppSelector(selectUnreadNotificationCount);
 
   const displayBalance = convertMoney(money(wallet.balanceInCents), currency, EXCHANGE_RATES_FROM_USD);
 

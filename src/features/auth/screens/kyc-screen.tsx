@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -9,42 +10,73 @@ import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
+import { KycDocumentCapture } from '@/features/auth/components/kyc-document-capture';
+import { KycFaceCapture } from '@/features/auth/components/kyc-face-capture';
 import { useTheme } from '@/hooks/use-theme';
-import { completeOnboarding } from '@/redux/feature/authSlice';
-import { useAppDispatch } from '@/redux/hooks';
+import { completeOnboarding, selectCurrentUser } from '@/redux/feature/authSlice';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { getAuthErrorMessage, markKycCompleted } from '@/services/auth-service';
+import { submitKycVerification, type FaceCaptures } from '@/services/kyc-service';
 
-type ChecklistKey = 'details' | 'id' | 'selfie';
+type Stage = 'intro' | 'document' | 'face' | 'submitting' | 'approved' | 'error';
 
-const CHECKLIST: { key: ChecklistKey; title: string; subtitle: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { key: 'details', title: 'Confirm personal details', subtitle: 'Name, date of birth, address', icon: 'person-outline' },
-  { key: 'id', title: 'Upload ID document', subtitle: 'Passport or driver’s license', icon: 'card-outline' },
-  { key: 'selfie', title: 'Take a selfie', subtitle: 'For identity verification', icon: 'camera-outline' },
+const INTRO_STEPS: { title: string; subtitle: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { title: 'Confirm personal details', subtitle: 'Name and email from your account', icon: 'person-outline' },
+  { title: 'Scan your ID document', subtitle: 'Passport, NID, or driver’s license', icon: 'card-outline' },
+  { title: 'Face verification scan', subtitle: 'A quick guided liveness check', icon: 'camera-outline' },
 ];
 
-type Stage = 'checklist' | 'submitting' | 'approved';
+const VERIFIED_ITEMS = ['Personal details confirmed', 'ID document verified', 'Face verification passed'];
 
 export function KycScreen() {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const [completed, setCompleted] = useState<Record<ChecklistKey, boolean>>({
-    details: false,
-    id: false,
-    selfie: false,
-  });
-  const [stage, setStage] = useState<Stage>('checklist');
+  const user = useAppSelector(selectCurrentUser);
 
-  const allDone = Object.values(completed).every(Boolean);
+  const [stage, setStage] = useState<Stage>('intro');
+  const [documentUri, setDocumentUri] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const toggle = (key: ChecklistKey) => {
-    setCompleted((current) => ({ ...current, [key]: !current[key] }));
-  };
-
-  const handleSubmit = () => {
+  const submit = async (faces: FaceCaptures) => {
+    if (!user || !documentUri) return;
     setStage('submitting');
-    // No backend yet — the API phase will replace this with a real KYC/verification call.
-    setTimeout(() => setStage('approved'), 1200);
+    try {
+      await submitKycVerification(user.id, { documentUri, faces });
+      await markKycCompleted();
+      setStage('approved');
+    } catch (error) {
+      setSubmitError(getAuthErrorMessage(error as Error));
+      setStage('error');
+    }
   };
+
+  if (stage === 'document') {
+    return (
+      <ScreenContainer scrollable={false}>
+        <ThemedText type="subtitle" style={{ fontSize: 24, lineHeight: 30 }}>
+          Scan your ID document
+        </ThemedText>
+        <KycDocumentCapture
+          onCaptured={(uri) => {
+            setDocumentUri(uri);
+            setStage('face');
+          }}
+        />
+      </ScreenContainer>
+    );
+  }
+
+  if (stage === 'face') {
+    return (
+      <ScreenContainer scrollable={false}>
+        <ThemedText type="subtitle" style={{ fontSize: 24, lineHeight: 30 }}>
+          Face verification
+        </ThemedText>
+        <KycFaceCapture onCaptured={submit} />
+      </ScreenContainer>
+    );
+  }
 
   if (stage === 'submitting') {
     return (
@@ -54,7 +86,27 @@ export function KycScreen() {
             <Ionicons name="hourglass-outline" size={32} color={theme.primary} />
           </IconCircle>
           <ThemedText type="subtitle">Verifying your identity…</ThemedText>
+          <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+            Uploading your documents securely
+          </ThemedText>
         </View>
+      </ScreenContainer>
+    );
+  }
+
+  if (stage === 'error') {
+    return (
+      <ScreenContainer scrollable={false}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three }}>
+          <IconCircle size={72} backgroundColor="dangerMuted">
+            <Ionicons name="close" size={36} color={theme.danger} />
+          </IconCircle>
+          <ThemedText type="subtitle">Verification failed</ThemedText>
+          <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+            {submitError}
+          </ThemedText>
+        </View>
+        <Button label="Try again" onPress={() => setStage('document')} />
       </ScreenContainer>
     );
   }
@@ -62,17 +114,41 @@ export function KycScreen() {
   if (stage === 'approved') {
     return (
       <ScreenContainer scrollable={false}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three }}>
-          <IconCircle size={72} backgroundColor="successMuted">
-            <Ionicons name="checkmark" size={36} color={theme.success} />
-          </IconCircle>
-          <ThemedText type="subtitle">You&apos;re verified!</ThemedText>
-          <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            Your NexaPay wallet is ready to use
-          </ThemedText>
+        <View style={{ flex: 1, justifyContent: 'center', gap: Spacing.four }}>
+          <Animated.View entering={FadeIn.duration(400)} style={{ alignItems: 'center', gap: Spacing.two }}>
+            <IconCircle size={72} backgroundColor="successMuted">
+              <Ionicons name="checkmark" size={36} color={theme.success} />
+            </IconCircle>
+            <ThemedText type="subtitle">You&apos;re verified!</ThemedText>
+            <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+              Your NexaPay wallet is ready to use
+            </ThemedText>
+          </Animated.View>
+
+          <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
+            {VERIFIED_ITEMS.map((item, index) => (
+              <Animated.View
+                key={item}
+                entering={FadeInDown.delay(300 + index * 150).duration(350)}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: Spacing.three,
+                  paddingVertical: Spacing.two + 2,
+                }}>
+                <IconCircle size={36} backgroundColor="successMuted">
+                  <Ionicons name="checkmark" size={18} color={theme.success} />
+                </IconCircle>
+                <ThemedText type="default" style={{ flex: 1 }}>
+                  {item}
+                </ThemedText>
+              </Animated.View>
+            ))}
+          </Surface>
         </View>
+
         <Button
-          label="Continue"
+          label="Continue to home"
           onPress={() => {
             dispatch(completeOnboarding());
             router.replace('/(app)');
@@ -94,18 +170,17 @@ export function KycScreen() {
       </View>
 
       <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
-        {CHECKLIST.map((item) => (
-          <Pressable
-            key={item.key}
-            onPress={() => toggle(item.key)}
+        {INTRO_STEPS.map((item) => (
+          <View
+            key={item.title}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               gap: Spacing.three,
               paddingVertical: Spacing.two + 2,
             }}>
-            <IconCircle backgroundColor={completed[item.key] ? 'successMuted' : 'backgroundElement'}>
-              <Ionicons name={item.icon} size={20} color={completed[item.key] ? theme.success : theme.text} />
+            <IconCircle backgroundColor="primaryMuted">
+              <Ionicons name={item.icon} size={20} color={theme.primary} />
             </IconCircle>
             <View style={{ flex: 1, gap: 2 }}>
               <ThemedText type="default">{item.title}</ThemedText>
@@ -113,16 +188,11 @@ export function KycScreen() {
                 {item.subtitle}
               </ThemedText>
             </View>
-            <Ionicons
-              name={completed[item.key] ? 'checkmark-circle' : 'ellipse-outline'}
-              size={24}
-              color={completed[item.key] ? theme.success : theme.textSecondary}
-            />
-          </Pressable>
+          </View>
         ))}
       </Surface>
 
-      <Button label="Submit for verification" onPress={handleSubmit} disabled={!allDone} />
+      <Button label="Start verification" onPress={() => setStage('document')} />
     </ScreenContainer>
   );
 }

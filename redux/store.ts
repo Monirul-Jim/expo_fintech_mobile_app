@@ -3,6 +3,7 @@ import authReducer from "./feature/authSlice";
 import bankAccountsReducer from "./feature/bankAccountsSlice";
 import budgetsReducer from "./feature/budgetsSlice";
 import cardsReducer from "./feature/cardsSlice";
+import notificationsReducer from "./feature/notificationsSlice";
 import pocketsReducer from "./feature/pocketsSlice";
 import preferencesReducer from "./feature/preferencesSlice";
 import scheduledTransfersReducer from "./feature/scheduledTransfersSlice";
@@ -17,6 +18,7 @@ export const store = configureStore({
     wallet: walletReducer,
     cards: cardsReducer,
     bankAccounts: bankAccountsReducer,
+    notifications: notificationsReducer,
     preferences: preferencesReducer,
     pockets: pocketsReducer,
     scheduledTransfers: scheduledTransfersReducer,

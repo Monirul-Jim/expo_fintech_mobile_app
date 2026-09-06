@@ -1,16 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { FlatList, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { Divider } from '@/components/ui/divider';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
-import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
 import { selectBankAccounts } from '@/redux/feature/bankAccountsSlice';
 import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { useTheme } from '@/hooks/use-theme';
+import type { BankAccount } from '@/types/bank-account';
 
 export function SelectSourceScreen() {
   const router = useRouter();
@@ -23,16 +25,23 @@ export function SelectSourceScreen() {
   };
 
   return (
-    <ScreenContainer>
-      <ThemedText type="subtitle">Add money</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        Choose a funding source
-      </ThemedText>
-
-      <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
-        {bankAccounts.map((account) => (
+    <ScreenContainer scrollable={false}>
+      <FlatList
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: Spacing.four, paddingBottom: Spacing.six }}
+        data={bankAccounts}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <View style={{ gap: Spacing.two, paddingBottom: Spacing.three }}>
+            <ThemedText type="subtitle">Add money</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Choose a funding source
+            </ThemedText>
+          </View>
+        }
+        ItemSeparatorComponent={Divider}
+        renderItem={({ item: account }: { item: BankAccount }) => (
           <ListRow
-            key={account.id}
             leading={
               <IconCircle backgroundColor="primaryMuted">
                 <Ionicons name="business-outline" size={20} color={theme.primary} />
@@ -43,28 +52,35 @@ export function SelectSourceScreen() {
             trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
             onPress={() => goToAmount(account.id)}
           />
-        ))}
-        <ListRow
-          leading={
-            <IconCircle>
-              <Ionicons name="card-outline" size={20} color={theme.text} />
-            </IconCircle>
-          }
-          title={`${card.network} card`}
-          subtitle={`•••• ${card.last4}`}
-          trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
-          onPress={() => goToAmount(card.id)}
-        />
-      </Surface>
+        )}
+        ListFooterComponent={
+          <View>
+            <Divider />
+            <ListRow
+              leading={
+                <IconCircle>
+                  <Ionicons name="card-outline" size={20} color={theme.text} />
+                </IconCircle>
+              }
+              title={`${card.network} card`}
+              subtitle={`•••• ${card.last4}`}
+              trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
+              onPress={() => goToAmount(card.id)}
+            />
 
-      <ListRow
-        leading={
-          <IconCircle backgroundColor="backgroundElement">
-            <Ionicons name="add-outline" size={20} color={theme.text} />
-          </IconCircle>
+            <View style={{ marginTop: Spacing.four }}>
+              <ListRow
+                leading={
+                  <IconCircle backgroundColor="backgroundElement">
+                    <Ionicons name="add-outline" size={20} color={theme.text} />
+                  </IconCircle>
+                }
+                title="Link a new bank"
+                onPress={() => router.push('/bank-accounts/link')}
+              />
+            </View>
+          </View>
         }
-        title="Link a new bank"
-        onPress={() => router.push('/bank-accounts/link')}
       />
     </ScreenContainer>
   );

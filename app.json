@@ -45,6 +45,20 @@
         {
           "cameraPermission": "Allow NexaPay to use the camera to scan payment QR codes."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow NexaPay to access your photos to set a profile picture.",
+          "cameraPermission": "Allow NexaPay to use the camera to take a profile picture."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-foreground.png",
+          "color": "#16274F"
+        }
       ]
     ],
     "experiments": {

@@ -9,22 +9,22 @@ import { Platform, type ViewStyle } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    border: '#E4E5EA',
+    text: '#0B1220',
+    background: '#F6F7FA',
+    backgroundElement: '#EEF0F4',
+    backgroundSelected: '#E3E7EF',
+    textSecondary: '#5B6472',
+    border: '#E1E4EB',
     surface: '#FFFFFF',
-    primary: '#5B4CF0',
-    primaryMuted: '#EFECFE',
+    primary: '#16274F',
+    primaryMuted: '#E7EAF3',
     onPrimary: '#FFFFFF',
-    success: '#1AAE6F',
-    successMuted: '#E4F8EF',
-    danger: '#E5484D',
-    dangerMuted: '#FDECEC',
-    warning: '#B98900',
-    warningMuted: '#FDF3D8',
+    success: '#177350',
+    successMuted: '#E3F5EC',
+    danger: '#C2373D',
+    dangerMuted: '#FBEAEA',
+    warning: '#93670C',
+    warningMuted: '#FBF1D9',
   },
   dark: {
     text: '#ffffff',
@@ -50,9 +50,9 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 /** Gradient endpoints for premium surfaces (virtual card, hero balance panel). */
 export const Gradients = {
-  card: ['#5B4CF0', '#8B7CFF'] as const,
+  card: ['#0E1B39', '#20335F'] as const,
   cardDark: ['#2A2350', '#5B4CF0'] as const,
-  success: ['#1AAE6F', '#3DDC97'] as const,
+  success: ['#125C40', '#177350'] as const,
 };
 
 export const Fonts = Platform.select({
@@ -94,20 +94,20 @@ export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
 export const Radius = {
-  small: 8,
-  medium: 14,
-  large: 20,
-  xlarge: 28,
+  small: 6,
+  medium: 10,
+  large: 14,
+  xlarge: 18,
   pill: 999,
 } as const;
 
 export const Shadow: ViewStyle =
   Platform.OS === 'web'
-    ? ({ boxShadow: '0px 12px 24px rgba(20, 20, 43, 0.12)' } as ViewStyle)
+    ? ({ boxShadow: '0px 6px 16px rgba(11, 18, 32, 0.08)' } as ViewStyle)
     : {
-        shadowColor: '#14142B',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.12,
-        shadowRadius: 16,
-        elevation: 6,
+        shadowColor: '#0B1220',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.08,
+        shadowRadius: 10,
+        elevation: 4,
       };

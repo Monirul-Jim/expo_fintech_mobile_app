@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import type { ThemeColor } from '@/constants/theme';
@@ -15,7 +15,15 @@ const COLOR_TOKENS: Record<Pocket['color'], { solid: ThemeColor; muted: ThemeCol
   danger: { solid: 'danger', muted: 'dangerMuted' },
 };
 
-export function PocketCard({ pocket, onPress }: { pocket: Pocket; onPress: () => void }) {
+export function PocketCard({
+  pocket,
+  onPress,
+  style,
+}: {
+  pocket: Pocket;
+  onPress: () => void;
+  style?: ViewStyle;
+}) {
   const theme = useTheme();
   const tokens = COLOR_TOKENS[pocket.color];
   const progress = pocket.targetCents ? Math.min(pocket.savedCents / pocket.targetCents, 1) : undefined;
@@ -26,6 +34,7 @@ export function PocketCard({ pocket, onPress }: { pocket: Pocket; onPress: () =>
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.surface, borderColor: theme.border, opacity: pressed ? 0.85 : 1 },
+        style,
       ]}>
       <View style={[styles.iconWrapper, { backgroundColor: theme[tokens.muted] }]}>
         <Ionicons name={pocket.icon as keyof typeof Ionicons.glyphMap} size={20} color={theme[tokens.solid]} />

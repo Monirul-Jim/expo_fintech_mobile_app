@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -10,10 +10,14 @@ import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Radius, Spacing } from '@/constants/theme';
 import { AmountKeypad } from '@/features/send-money/components/amount-keypad';
+import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
-import { contribute } from '@/redux/feature/pocketsSlice';
-import { debit, selectWallet } from '@/redux/feature/walletSlice';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
+import { contribute, removePocket } from '@/redux/feature/pocketsSlice';
+import { credit, debit, selectWallet } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { contributeToPocket, deletePocket } from '@/services/pocket-service';
+import { adjustWalletBalance } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
 import type { Pocket } from '@/types/pocket';
 
@@ -23,9 +27,12 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
+  const notify = useNotify();
+  const user = useAppSelector(selectCurrentUser);
   const wallet = useAppSelector(selectWallet);
   const [digits, setDigits] = useState('0');
   const [isAdding, setIsAdding] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const amountInCents = Math.round(parseFloat(digits || '0') * 100);
   const progress = pocket.targetCents ? Math.min(pocket.savedCents / pocket.targetCents, 1) : undefined;
@@ -44,10 +51,55 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
   };
 
   const handleAddMoney = () => {
+    if (!user) return;
     dispatch(debit(amountInCents));
     dispatch(contribute({ id: pocket.id, amountCents: amountInCents }));
+    adjustWalletBalance(user.id, -amountInCents).catch(() => {});
+    contributeToPocket(pocket.id, amountInCents).catch(() => {});
     setDigits('0');
     setIsAdding(false);
+  };
+
+  const handleDelete = () => {
+    Alert.alert(
+      `Delete ${pocket.name}?`,
+      pocket.savedCents > 0
+        ? `${formatMoney(money(pocket.savedCents))} will be returned to your wallet. This can't be undone.`
+        : "This can't be undone.",
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            setIsDeleting(true);
+            try {
+              await deletePocket(pocket.id);
+              dispatch(removePocket(pocket.id));
+              if (pocket.savedCents > 0 && user) {
+                dispatch(credit(pocket.savedCents));
+                adjustWalletBalance(user.id, pocket.savedCents).catch(() => {});
+              }
+              router.back();
+              notify({
+                kind: 'transaction',
+                title: 'Pocket deleted',
+                body:
+                  pocket.savedCents > 0
+                    ? `${pocket.name} was deleted — ${formatMoney(money(pocket.savedCents))} returned to your wallet`
+                    : `${pocket.name} was deleted`,
+              });
+            } catch (deleteError) {
+              setIsDeleting(false);
+              Alert.alert(
+                'Could not delete pocket',
+                deleteError instanceof Error ? deleteError.message : 'Please try again.',
+              );
+            }
+          },
+        },
+      ],
+    );
   };
 
   if (isAdding) {
@@ -76,9 +128,14 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Pressable onPress={() => router.back()} hitSlop={12}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+        <Pressable onPress={handleDelete} hitSlop={12} disabled={isDeleting}>
+          <Ionicons name="trash-outline" size={22} color={theme.danger} />
+        </Pressable>
+      </View>
 
       <View style={{ alignItems: 'center', gap: Spacing.two }}>
         <IconCircle size={64} backgroundColor="primaryMuted">

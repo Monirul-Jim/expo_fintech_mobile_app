@@ -13,14 +13,14 @@ import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { registerSchema, type RegisterFormValues } from '@/features/auth/validation/schemas';
 import { useTheme } from '@/hooks/use-theme';
-import { setUser } from '@/redux/feature/authSlice';
-import { useAppDispatch } from '@/redux/hooks';
+import { getAuthErrorMessage, signUpWithEmail } from '@/services/auth-service';
+import { showInfo } from '@/utils/alerts';
 
 export function RegisterScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const dispatch = useAppDispatch();
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     control,
@@ -32,20 +32,24 @@ export function RegisterScreen() {
   });
 
   const onSubmit = async (values: RegisterFormValues) => {
-    // No backend yet — the API phase wires this to a real signup request.
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    dispatch(
-      setUser({
-        user: {
-          id: 'user_local',
-          fullName: values.fullName,
-          email: values.email,
-          phone: '',
-        },
-      }),
-    );
-    // No router.replace here — the root layout automatically shows the KYC
-    // gate for a signed-in user who hasn't completed onboarding yet.
+    setFormError(null);
+    try {
+      const { requiresEmailConfirmation } = await signUpWithEmail(
+        values.fullName,
+        values.email,
+        values.password,
+      );
+
+      if (requiresEmailConfirmation) {
+        showInfo('Check your email', 'We sent you a confirmation link. Log in once you have confirmed your address.');
+        router.replace('/login');
+        return;
+      }
+      // The auth-state listener signs the user in; the root layout shows the
+      // KYC gate automatically for a signed-in user who hasn't completed it yet.
+    } catch (error) {
+      setFormError(getAuthErrorMessage(error as Error));
+    }
   };
 
   return (
@@ -141,6 +145,12 @@ export function RegisterScreen() {
           )}
         />
       </View>
+
+      {formError ? (
+        <ThemedText type="small" themeColor="danger">
+          {formError}
+        </ThemedText>
+      ) : null}
 
       <Button label="Create account" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
 

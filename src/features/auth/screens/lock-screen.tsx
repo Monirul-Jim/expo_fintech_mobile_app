@@ -8,9 +8,9 @@ import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { logout } from '@/redux/feature/authSlice';
 import { unlockApp } from '@/redux/feature/securitySlice';
 import { useAppDispatch } from '@/redux/hooks';
+import { getAuthErrorMessage, signOutUser } from '@/services/auth-service';
 import {
   authenticateWithBiometrics,
   biometricLabel,
@@ -88,7 +88,13 @@ export function LockScreen() {
           onPress={promptUnlock}
           loading={isAuthenticating}
         />
-        <Button label="Log out" variant="ghost" onPress={() => dispatch(logout())} />
+        <Button
+          label="Log out"
+          variant="ghost"
+          onPress={() => {
+            signOutUser().catch((signOutError) => setError(getAuthErrorMessage(signOutError)));
+          }}
+        />
       </View>
     </ScreenContainer>
   );

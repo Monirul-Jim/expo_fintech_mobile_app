@@ -17,6 +17,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { selectCurrentUser, updateUser } from '@/redux/feature/authSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { getAuthErrorMessage, updateProfile } from '@/services/auth-service';
 
 export function PersonalInfoScreen() {
   const router = useRouter();
@@ -24,6 +25,7 @@ export function PersonalInfoScreen() {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const [saved, setSaved] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     control,
@@ -33,16 +35,20 @@ export function PersonalInfoScreen() {
     resolver: zodResolver(personalInfoSchema),
     defaultValues: {
       fullName: user?.fullName ?? '',
-      email: user?.email ?? '',
       phone: user?.phone ?? '',
     },
   });
 
   const onSubmit = async (values: PersonalInfoFormValues) => {
-    // No backend yet — the API phase wires this to a real profile-update request.
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    dispatch(updateUser(values));
-    setSaved(true);
+    setSaved(false);
+    setFormError(null);
+    try {
+      await updateProfile(values.fullName, values.phone);
+      dispatch(updateUser(values));
+      setSaved(true);
+    } catch (error) {
+      setFormError(getAuthErrorMessage(error as Error));
+    }
   };
 
   return (
@@ -68,20 +74,13 @@ export function PersonalInfoScreen() {
           )}
         />
 
-        <Controller
-          control={control}
-          name="email"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextField
-              label="Email"
-              autoCapitalize="none"
-              keyboardType="email-address"
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              error={errors.email?.message}
-            />
-          )}
+        <TextField
+          label="Email"
+          value={user?.email ?? ''}
+          editable={false}
+          style={{ color: theme.textSecondary }}
+          helperText="Email can't be changed"
+          rightAccessory={<Ionicons name="lock-closed-outline" size={16} color={theme.textSecondary} />}
         />
 
         <Controller
@@ -100,7 +99,11 @@ export function PersonalInfoScreen() {
         />
       </View>
 
-      {saved ? (
+      {formError ? (
+        <ThemedText type="small" themeColor="danger">
+          {formError}
+        </ThemedText>
+      ) : saved ? (
         <ThemedText type="small" themeColor="success">
           Saved
         </ThemedText>

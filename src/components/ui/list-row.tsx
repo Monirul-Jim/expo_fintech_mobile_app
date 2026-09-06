@@ -8,10 +8,19 @@ export type ListRowProps = Omit<PressableProps, 'children' | 'style'> & {
   leading?: ReactNode;
   title: string;
   subtitle?: string;
+  /** Lines before the subtitle truncates with an ellipsis. 0 wraps with no limit. Defaults to 1. */
+  subtitleNumberOfLines?: number;
   trailing?: ReactNode;
 };
 
-export function ListRow({ leading, title, subtitle, trailing, ...pressableProps }: ListRowProps) {
+export function ListRow({
+  leading,
+  title,
+  subtitle,
+  subtitleNumberOfLines = 1,
+  trailing,
+  ...pressableProps
+}: ListRowProps) {
   return (
     <Pressable
       style={({ pressed }) => [styles.row, pressed && pressableProps.onPress && styles.pressed]}
@@ -22,7 +31,7 @@ export function ListRow({ leading, title, subtitle, trailing, ...pressableProps 
           {title}
         </ThemedText>
         {subtitle ? (
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+          <ThemedText type="small" themeColor="textSecondary" numberOfLines={subtitleNumberOfLines}>
             {subtitle}
           </ThemedText>
         ) : null}

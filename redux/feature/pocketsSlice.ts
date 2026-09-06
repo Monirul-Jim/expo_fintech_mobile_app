@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createSelector, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store";
 import type { Pocket } from "@/types/pocket";
 
@@ -10,20 +10,32 @@ type TPocketsState = {
 };
 
 const initialState: TPocketsState = {
-  pockets: [
-    { id: "pocket_travel", name: "Travel", icon: "airplane-outline", color: "primary", savedCents: 42500, targetCents: 200000 },
-    { id: "pocket_emergency", name: "Emergency fund", icon: "medkit-outline", color: "danger", savedCents: 120000, targetCents: 500000 },
-  ],
+  pockets: [],
   roundUpsEnabled: false,
-  roundUpPocketId: "pocket_travel",
+  roundUpPocketId: "",
 };
 
 const pocketsSlice = createSlice({
   name: "pockets",
   initialState,
   reducers: {
+    setPockets: (state, action: PayloadAction<Pocket[]>) => {
+      state.pockets = action.payload;
+      if (!state.roundUpPocketId && action.payload.length > 0) {
+        state.roundUpPocketId = action.payload[0].id;
+      }
+    },
     addPocket: (state, action: PayloadAction<Pocket>) => {
       state.pockets.push(action.payload);
+      if (!state.roundUpPocketId) {
+        state.roundUpPocketId = action.payload.id;
+      }
+    },
+    removePocket: (state, action: PayloadAction<string>) => {
+      state.pockets = state.pockets.filter((pocket) => pocket.id !== action.payload);
+      if (state.roundUpPocketId === action.payload) {
+        state.roundUpPocketId = state.pockets[0]?.id ?? "";
+      }
     },
     contribute: (state, action: PayloadAction<{ id: string; amountCents: number }>) => {
       const pocket = state.pockets.find((item) => item.id === action.payload.id);
@@ -35,16 +47,30 @@ const pocketsSlice = createSlice({
     setRoundUpPocket: (state, action: PayloadAction<string>) => {
       state.roundUpPocketId = action.payload;
     },
+    resetPockets: (state) => {
+      state.pockets = [];
+      state.roundUpsEnabled = false;
+      state.roundUpPocketId = "";
+    },
   },
 });
 
-export const { addPocket, contribute, setRoundUpsEnabled, setRoundUpPocket } = pocketsSlice.actions;
+export const {
+  setPockets,
+  addPocket,
+  removePocket,
+  contribute,
+  setRoundUpsEnabled,
+  setRoundUpPocket,
+  resetPockets,
+} = pocketsSlice.actions;
 export default pocketsSlice.reducer;
 
 export const selectPockets = (state: RootState) => state.pockets.pockets;
-export const selectRoundUps = (state: RootState) => ({
-  enabled: state.pockets.roundUpsEnabled,
-  pocketId: state.pockets.roundUpPocketId,
-});
+export const selectRoundUps = createSelector(
+  (state: RootState) => state.pockets.roundUpsEnabled,
+  (state: RootState) => state.pockets.roundUpPocketId,
+  (enabled, pocketId) => ({ enabled, pocketId }),
+);
 export const selectPocketById = (id: string) => (state: RootState) =>
   state.pockets.pockets.find((pocket) => pocket.id === id);

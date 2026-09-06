@@ -1,0 +1,15 @@
+name: Keep Supabase alive
+
+on:
+  schedule:
+    # Every 3 days at 03:00 UTC — well inside Supabase's 7-day free-tier
+    # inactivity pause window, so the project never gets paused.
+    - cron: '0 3 */3 * *'
+  workflow_dispatch: {}
+
+jobs:
+  ping-health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase health check function
+        run: curl -sSf https://yzkmaldzbcjafmjbcwxs.supabase.co/functions/v1/health

@@ -8,10 +8,12 @@ import { Divider } from '@/components/ui/divider';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { credit } from '@/redux/feature/walletSlice';
 import { selectBankAccounts } from '@/redux/feature/bankAccountsSlice';
 import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { adjustWalletBalance } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
 
 export type TopUpReviewScreenProps = {
@@ -22,6 +24,7 @@ export type TopUpReviewScreenProps = {
 export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreenProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const user = useAppSelector(selectCurrentUser);
   const bankAccounts = useAppSelector(selectBankAccounts);
   const card = useAppSelector(selectPrimaryCard);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,10 +38,11 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
       : 'Funding source';
 
   const handleConfirm = () => {
+    if (!user) return;
     setIsSubmitting(true);
-    // No backend yet — this optimistically credits the local wallet balance.
     setTimeout(() => {
       dispatch(credit(amountInCents));
+      adjustWalletBalance(user.id, amountInCents).catch(() => {});
       router.replace({ pathname: '/top-up/success', params: { amountInCents: String(amountInCents) } });
     }, 500);
   };

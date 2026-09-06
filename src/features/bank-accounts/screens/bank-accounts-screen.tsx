@@ -1,17 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { Divider } from '@/components/ui/divider';
+import { EmptyState } from '@/components/ui/empty-state';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
-import { ScreenContainer } from '@/components/ui/screen-container';
 import { Pill } from '@/components/ui/pill';
-import { Surface } from '@/components/ui/surface';
+import { ScreenContainer } from '@/components/ui/screen-container';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { selectBankAccounts } from '@/redux/feature/bankAccountsSlice';
 import { useAppSelector } from '@/redux/hooks';
+import type { BankAccount } from '@/types/bank-account';
 
 export function BankAccountsScreen() {
   const router = useRouter();
@@ -19,17 +22,34 @@ export function BankAccountsScreen() {
   const accounts = useAppSelector(selectBankAccounts);
 
   return (
-    <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
-
-      <ThemedText type="subtitle">Linked banks</ThemedText>
-
-      <Surface padded={false} style={{ paddingHorizontal: 16 }}>
-        {accounts.map((account) => (
+    <ScreenContainer scrollable={false}>
+      <FlatList
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: Spacing.four, paddingBottom: Spacing.six }}
+        data={accounts}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <View style={{ gap: Spacing.four, paddingBottom: Spacing.four }}>
+            <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+              <Ionicons name="chevron-back" size={24} color={theme.text} />
+            </Pressable>
+            <ThemedText type="subtitle">Linked banks</ThemedText>
+          </View>
+        }
+        ListEmptyComponent={
+          <EmptyState
+            icon={
+              <IconCircle size={56} backgroundColor="backgroundElement">
+                <Ionicons name="business-outline" size={24} color={theme.textSecondary} />
+              </IconCircle>
+            }
+            title="No banks linked yet"
+            description="Link a bank account to top up your wallet"
+          />
+        }
+        ItemSeparatorComponent={Divider}
+        renderItem={({ item: account }: { item: BankAccount }) => (
           <ListRow
-            key={account.id}
             leading={
               <IconCircle backgroundColor="primaryMuted">
                 <Ionicons name="business-outline" size={20} color={theme.primary} />
@@ -44,10 +64,17 @@ export function BankAccountsScreen() {
               />
             }
           />
-        ))}
-      </Surface>
-
-      <Button label="Link a new bank" variant="secondary" onPress={() => router.push('/bank-accounts/link')} />
+        )}
+        ListFooterComponent={
+          <View style={{ marginTop: Spacing.four }}>
+            <Button
+              label="Link a new bank"
+              variant="secondary"
+              onPress={() => router.push('/bank-accounts/link')}
+            />
+          </View>
+        }
+      />
     </ScreenContainer>
   );
 }

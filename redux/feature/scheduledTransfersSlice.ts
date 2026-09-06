@@ -14,6 +14,9 @@ const scheduledTransfersSlice = createSlice({
   name: "scheduledTransfers",
   initialState,
   reducers: {
+    setScheduledTransfers: (state, action: PayloadAction<ScheduledTransfer[]>) => {
+      state.transfers = action.payload;
+    },
     addScheduledTransfer: (state, action: PayloadAction<ScheduledTransfer>) => {
       state.transfers.push(action.payload);
     },
@@ -24,11 +27,19 @@ const scheduledTransfersSlice = createSlice({
     removeScheduledTransfer: (state, action: PayloadAction<{ id: string }>) => {
       state.transfers = state.transfers.filter((item) => item.id !== action.payload.id);
     },
+    resetScheduledTransfers: (state) => {
+      state.transfers = [];
+    },
   },
 });
 
-export const { addScheduledTransfer, toggleScheduledTransferActive, removeScheduledTransfer } =
-  scheduledTransfersSlice.actions;
+export const {
+  setScheduledTransfers,
+  addScheduledTransfer,
+  toggleScheduledTransferActive,
+  removeScheduledTransfer,
+  resetScheduledTransfers,
+} = scheduledTransfersSlice.actions;
 export default scheduledTransfersSlice.reducer;
 
 export const selectScheduledTransfers = (state: RootState) => state.scheduledTransfers.transfers;

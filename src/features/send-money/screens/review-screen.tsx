@@ -13,10 +13,14 @@ import { Surface } from '@/components/ui/surface';
 import { TextField } from '@/components/ui/text-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { contribute, selectRoundUps } from '@/redux/feature/pocketsSlice';
 import { addScheduledTransfer } from '@/redux/feature/scheduledTransfersSlice';
 import { debit } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { contributeToPocket } from '@/services/pocket-service';
+import { createScheduledTransfer } from '@/services/scheduled-transfer-service';
+import { adjustWalletBalance } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
 import type { TransferFrequency } from '@/types/scheduled-transfer';
 import type { Recipient } from '@/types/user';
@@ -30,6 +34,7 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
+  const user = useAppSelector(selectCurrentUser);
   const roundUps = useAppSelector(selectRoundUps);
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -41,29 +46,37 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
   const totalDebitCents = amountInCents + spareChangeCents;
 
   const handleConfirm = () => {
+    if (!user) return;
     setIsSubmitting(true);
-    // No backend yet — the API phase will replace this with a real transfer
-    // request guarded by an idempotency key.
-    setTimeout(() => {
+    // No backend yet for the transfer itself — the API phase will replace this
+    // with a real transfer request guarded by an idempotency key. The wallet
+    // debit and any scheduled transfer are already real, though.
+    setTimeout(async () => {
       dispatch(debit(totalDebitCents));
+      adjustWalletBalance(user.id, -totalDebitCents).catch(() => {});
+
       if (spareChangeCents > 0) {
         dispatch(contribute({ id: roundUps.pocketId, amountCents: spareChangeCents }));
+        contributeToPocket(roundUps.pocketId, spareChangeCents).catch(() => {});
       }
+
       if (repeatEnabled) {
         const nextRunAt = new Date();
         nextRunAt.setDate(nextRunAt.getDate() + (frequency === 'WEEKLY' ? 7 : 30));
-        dispatch(
-          addScheduledTransfer({
-            id: `sched_${Date.now()}`,
+        try {
+          const transfer = await createScheduledTransfer(user.id, {
             recipientId: recipient.id,
             recipientName: recipient.fullName,
             amountCents: amountInCents,
             frequency,
             nextRunAt: nextRunAt.toISOString(),
-            active: true,
-          }),
-        );
+          });
+          dispatch(addScheduledTransfer(transfer));
+        } catch {
+          // Non-critical — the one-off transfer still goes through below.
+        }
       }
+
       router.replace({
         pathname: '/send-money/success',
         params: { recipientId: recipient.id, amountInCents: String(amountInCents) },
