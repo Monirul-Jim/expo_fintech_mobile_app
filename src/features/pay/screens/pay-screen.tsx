@@ -1,20 +1,51 @@
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
+import Animated, {
+  Easing,
+  FadeIn,
+  ZoomIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
+import { TextField } from '@/components/ui/text-field';
 import { Radius, Spacing } from '@/constants/theme';
+import { AmountKeypad } from '@/features/send-money/components/amount-keypad';
 import { buildPaymentQrValue, parsePaymentQrValue } from '@/features/pay/utils/payment-qr';
+import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
 import { selectCurrentUser } from '@/redux/feature/authSlice';
-import { useAppSelector } from '@/redux/hooks';
+import { addRealTransaction } from '@/redux/feature/transactionsSlice';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { payMerchant } from '@/services/purchase-service';
+import { formatMoney, money } from '@/types/money';
+import type { Recipient } from '@/types/user';
 
 type Tab = 'myCode' | 'scan';
+const MAX_DIGITS = 8;
+
+// How long the "recipient found" confirmation shows before moving on to the
+// amount screen — long enough to read, short enough to still feel instant.
+const FOUND_DISPLAY_MS = 1200;
+
+// A local, module-scoped counter for optimistic transaction ids — avoids
+// calling Date.now()/crypto.randomUUID() (flagged as impure) from a component.
+let localTransactionSequence = 0;
+function nextLocalTransactionId() {
+  localTransactionSequence += 1;
+  return `local_${localTransactionSequence}`;
+}
 
 export function PayScreen() {
   const router = useRouter();
@@ -27,9 +58,7 @@ export function PayScreen() {
     fullName: user?.fullName ?? 'NexaPay Member',
   });
 
-  const handleScanned = (data: string) => {
-    const recipient = parsePaymentQrValue(data);
-    if (!recipient) return;
+  const handleFound = (recipient: Recipient) => {
     router.replace({
       pathname: '/send-money/amount',
       params: { recipientId: recipient.id, recipientName: recipient.fullName },
@@ -67,7 +96,7 @@ export function PayScreen() {
           />
         </View>
       ) : (
-        <ScanTab onScanned={handleScanned} />
+        <ScanTab onFound={handleFound} onDone={() => router.back()} />
       )}
     </ScreenContainer>
   );
@@ -95,10 +124,33 @@ function SegmentButton({
   );
 }
 
-function ScanTab({ onScanned }: { onScanned: (data: string) => void }) {
+type ScanStage = 'scanning' | 'found' | 'merchant';
+
+function ScanTab({ onFound, onDone }: { onFound: (recipient: Recipient) => void; onDone: () => void }) {
   const theme = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
-  const [hasScanned, setHasScanned] = useState(false);
+  const [stage, setStage] = useState<ScanStage>('scanning');
+  const [foundRecipient, setFoundRecipient] = useState<Recipient | null>(null);
+
+  useEffect(() => {
+    if (stage !== 'found' || !foundRecipient) return;
+    const timeout = setTimeout(() => onFound(foundRecipient), FOUND_DISPLAY_MS);
+    return () => clearTimeout(timeout);
+  }, [stage, foundRecipient, onFound]);
+
+  const handleBarcodeScanned = ({ data }: { data: string }) => {
+    if (stage !== 'scanning') return;
+    const recipient = parsePaymentQrValue(data);
+    if (!recipient) {
+      // Any real-world QR that isn't one of our own payment codes still
+      // works — it's treated as a generic merchant checkout, same as a
+      // real wallet app scanning an arbitrary store QR.
+      setStage('merchant');
+      return;
+    }
+    setFoundRecipient(recipient);
+    setStage('found');
+  };
 
   if (Platform.OS === 'web') {
     return (
@@ -125,22 +177,211 @@ function ScanTab({ onScanned }: { onScanned: (data: string) => void }) {
     );
   }
 
+  if (stage === 'merchant') {
+    return <MerchantPayFlow onCancel={() => setStage('scanning')} onDone={onDone} />;
+  }
+
   return (
     <View style={styles.cameraWrapper}>
       <CameraView
         style={StyleSheet.absoluteFill}
         facing="back"
         barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-        onBarcodeScanned={
-          hasScanned
-            ? undefined
-            : ({ data }) => {
-                setHasScanned(true);
-                onScanned(data);
-              }
-        }
+        onBarcodeScanned={stage === 'scanning' ? handleBarcodeScanned : undefined}
       />
-      <View pointerEvents="none" style={styles.scanFrame} />
+
+      {stage === 'scanning' ? (
+        <View pointerEvents="none" style={styles.scanFrame}>
+          <ScanLine />
+        </View>
+      ) : null}
+
+      {stage === 'found' && foundRecipient ? (
+        <View style={styles.overlay}>
+          <Animated.View entering={ZoomIn.duration(350)} style={[styles.foundCard, { backgroundColor: theme.surface }]}>
+            <View style={styles.foundAvatarWrap}>
+              <Avatar name={foundRecipient.fullName} size={56} />
+              <Animated.View entering={FadeIn.delay(150)} style={styles.foundCheck}>
+                <IconCircle size={22} backgroundColor="successMuted">
+                  <Ionicons name="checkmark" size={14} color={theme.success} />
+                </IconCircle>
+              </Animated.View>
+            </View>
+            <ThemedText type="smallBold" style={{ textAlign: 'center' }}>
+              {foundRecipient.fullName}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+              Recipient found — opening amount…
+            </ThemedText>
+          </Animated.View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** A laser-style line sweeping the scan frame, so the camera reads as actively scanning. */
+function ScanLine() {
+  const offset = useSharedValue(0);
+
+  useEffect(() => {
+    offset.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [offset]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    top: `${offset.value * 92}%`,
+  }));
+
+  return <Animated.View pointerEvents="none" style={[styles.scanLine, animatedStyle]} />;
+}
+
+type MerchantStage = 'details' | 'processing' | 'success' | 'declined';
+
+/** Demo "pay a merchant" checkout — for any scanned QR that isn't another NexaPay user's code. */
+function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: () => void }) {
+  const theme = useTheme();
+  const dispatch = useAppDispatch();
+  const notify = useNotify();
+  const [merchantName, setMerchantName] = useState('Shopping');
+  const [digits, setDigits] = useState('0');
+  const [stage, setStage] = useState<MerchantStage>('details');
+  const [declineReason, setDeclineReason] = useState<string | null>(null);
+
+  const amountInCents = Math.round(parseFloat(digits || '0') * 100);
+  const canPay = amountInCents > 0 && merchantName.trim().length > 0;
+
+  const handleKeyPress = (key: string) => {
+    if (key === 'del') {
+      setDigits((current) => (current.length > 1 ? current.slice(0, -1) : '0'));
+      return;
+    }
+    if (key === '.' && digits.includes('.')) return;
+    setDigits((current) => {
+      const next = current === '0' && key !== '.' ? key : current + key;
+      return next.replace('.', '').length > MAX_DIGITS ? current : next;
+    });
+  };
+
+  const handlePay = async () => {
+    setStage('processing');
+    const name = merchantName.trim();
+
+    try {
+      const result = await payMerchant(name, amountInCents);
+
+      if (!result.success) {
+        setDeclineReason(result.message);
+        dispatch(
+          addRealTransaction({
+            id: nextLocalTransactionId(),
+            title: `Declined at ${name}`,
+            subtitle: result.message,
+            amount: money(-amountInCents),
+            direction: 'DEBIT',
+            status: 'FAILED',
+            category: 'SHOPPING',
+            occurredAt: new Date().toISOString(),
+          }),
+        );
+        notify({ kind: 'security', title: 'Payment declined', body: `${name}: ${result.message}` });
+        setStage('declined');
+        return;
+      }
+
+      dispatch(
+        addRealTransaction({
+          id: nextLocalTransactionId(),
+          title: `Paid at ${name}`,
+          amount: money(-amountInCents),
+          direction: 'DEBIT',
+          status: 'COMPLETED',
+          category: 'SHOPPING',
+          occurredAt: new Date().toISOString(),
+        }),
+      );
+      notify({
+        kind: 'transaction',
+        title: 'Payment successful',
+        body: `You paid ${formatMoney(money(amountInCents))} at ${name}`,
+      });
+      setStage('success');
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'Payment declined.';
+      setDeclineReason(reason);
+      notify({ kind: 'security', title: 'Payment declined', body: `${name}: ${reason}` });
+      setStage('declined');
+    }
+  };
+
+  if (stage === 'processing') {
+    return (
+      <View style={styles.merchantCenter}>
+        <IconCircle size={64} backgroundColor="primaryMuted">
+          <Ionicons name="card-outline" size={28} color={theme.primary} />
+        </IconCircle>
+        <ThemedText type="subtitle">Processing…</ThemedText>
+      </View>
+    );
+  }
+
+  if (stage === 'success') {
+    return (
+      <View style={styles.merchantCenter}>
+        <Animated.View entering={ZoomIn.duration(350)} style={{ alignItems: 'center', gap: Spacing.three }}>
+          <IconCircle size={72} backgroundColor="successMuted">
+            <Ionicons name="checkmark" size={36} color={theme.success} />
+          </IconCircle>
+          <ThemedText type="subtitle">Payment successful</ThemedText>
+          <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+            {formatMoney(money(amountInCents))} paid at {merchantName.trim()}
+          </ThemedText>
+        </Animated.View>
+        <Button label="Done" onPress={onDone} />
+      </View>
+    );
+  }
+
+  if (stage === 'declined') {
+    return (
+      <View style={styles.merchantCenter}>
+        <Animated.View entering={FadeIn.duration(250)} style={{ alignItems: 'center', gap: Spacing.three }}>
+          <IconCircle size={72} backgroundColor="dangerMuted">
+            <Ionicons name="close" size={36} color={theme.danger} />
+          </IconCircle>
+          <ThemedText type="subtitle">Payment declined</ThemedText>
+          <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+            {declineReason}
+          </ThemedText>
+        </Animated.View>
+        <Button label="Try again" variant="secondary" onPress={() => setStage('details')} />
+        <Button label="Cancel" variant="ghost" onPress={onCancel} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1, gap: Spacing.three }}>
+      <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+        QR code scanned — enter payment details
+      </ThemedText>
+
+      <TextField
+        label="What are you paying for?"
+        placeholder="e.g. Shopping"
+        value={merchantName}
+        onChangeText={setMerchantName}
+      />
+
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <ThemedText type="title" style={{ fontSize: 48, lineHeight: 54 }}>
+          ${digits}
+        </ThemedText>
+      </View>
+
+      <AmountKeypad onKeyPress={handleKeyPress} />
+
+      <Button label="Pay" onPress={handlePay} disabled={!canPay} />
+      <Button label="Cancel" variant="ghost" onPress={onCancel} />
     </View>
   );
 }
@@ -186,6 +427,42 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF',
     borderRadius: Radius.medium,
+    overflow: 'hidden',
+  },
+  scanLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: '#3DDC97',
+  },
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.four,
+  },
+  foundCard: {
+    width: '100%',
+    maxWidth: 280,
+    borderRadius: Radius.large,
+    padding: Spacing.four,
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  foundAvatarWrap: {
+    width: 56,
+    height: 56,
+  },
+  foundCheck: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
   },
   centeredMessage: {
     flex: 1,
@@ -193,5 +470,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.three,
     paddingHorizontal: Spacing.four,
+  },
+  merchantCenter: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.three,
   },
 });

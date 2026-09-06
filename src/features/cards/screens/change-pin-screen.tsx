@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
@@ -11,27 +11,70 @@ import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
-import { changePinSchema, type ChangePinFormValues } from '@/features/cards/validation/schemas';
+import { buildChangePinSchema, type ChangePinFormValues } from '@/features/cards/validation/schemas';
+import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
+import { hasCardPin, setCardPin, verifyCardPin } from '@/services/card-pin-service';
 
 export function ChangePinScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const notify = useNotify();
   const [saved, setSaved] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  // null while we check whether a PIN already exists — until then, treat it
+  // as "yes" so the current-PIN field can't be skipped by a race.
+  const [hasExistingPin, setHasExistingPin] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    hasCardPin()
+      .then((result) => {
+        if (isMounted) setHasExistingPin(result);
+      })
+      .catch(() => {
+        if (isMounted) setHasExistingPin(true);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const requireCurrentPin = hasExistingPin !== false;
+  const isChecking = hasExistingPin === null;
 
   const {
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<ChangePinFormValues>({
-    resolver: zodResolver(changePinSchema),
-    defaultValues: { pin: '', confirmPin: '' },
+    resolver: zodResolver(buildChangePinSchema(requireCurrentPin)),
+    defaultValues: { currentPin: '', pin: '', confirmPin: '' },
   });
 
-  const onSubmit = async () => {
-    // No backend yet — the API phase wires this to a real card-PIN update.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    setSaved(true);
+  const onSubmit = async (values: ChangePinFormValues) => {
+    setFormError(null);
+
+    if (requireCurrentPin) {
+      const isCorrect = await verifyCardPin(values.currentPin).catch(() => false);
+      if (!isCorrect) {
+        setError('currentPin', { message: 'Current PIN is incorrect' });
+        return;
+      }
+    }
+
+    try {
+      await setCardPin(values.pin);
+      setSaved(true);
+      notify({
+        kind: 'security',
+        title: 'Card PIN changed',
+        body: "Your card PIN was updated. If this wasn't you, contact support immediately.",
+      });
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not update your PIN.');
+    }
   };
 
   if (saved) {
@@ -61,13 +104,36 @@ export function ChangePinScreen() {
         <IconCircle size={64} backgroundColor="primaryMuted">
           <Ionicons name="lock-closed-outline" size={28} color={theme.primary} />
         </IconCircle>
-        <ThemedText type="subtitle">Change PIN</ThemedText>
+        <ThemedText type="subtitle">{requireCurrentPin ? 'Change PIN' : 'Set up your PIN'}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          Choose a 4-digit PIN you&apos;ll remember
+          {requireCurrentPin
+            ? 'Enter your current PIN, then choose a new one'
+            : "Choose a 4-digit PIN you'll remember"}
         </ThemedText>
       </View>
 
       <View style={{ gap: Spacing.three }}>
+        {requireCurrentPin ? (
+          <Controller
+            control={control}
+            name="currentPin"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <TextField
+                label="Current PIN"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                error={errors.currentPin?.message}
+                keyboardType="number-pad"
+                maxLength={4}
+                secureTextEntry
+                editable={!isChecking}
+                style={{ textAlign: 'center', letterSpacing: 8, fontSize: 20 }}
+              />
+            )}
+          />
+        ) : null}
+
         <Controller
           control={control}
           name="pin"
@@ -105,7 +171,18 @@ export function ChangePinScreen() {
         />
       </View>
 
-      <Button label="Update PIN" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      {formError ? (
+        <ThemedText type="small" themeColor="danger">
+          {formError}
+        </ThemedText>
+      ) : null}
+
+      <Button
+        label="Update PIN"
+        onPress={handleSubmit(onSubmit)}
+        loading={isSubmitting || isChecking}
+        disabled={isChecking}
+      />
     </ScreenContainer>
   );
 }

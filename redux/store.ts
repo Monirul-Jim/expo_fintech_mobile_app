@@ -8,6 +8,7 @@ import pocketsReducer from "./feature/pocketsSlice";
 import preferencesReducer from "./feature/preferencesSlice";
 import scheduledTransfersReducer from "./feature/scheduledTransfersSlice";
 import securityReducer from "./feature/securitySlice";
+import transactionsReducer from "./feature/transactionsSlice";
 import walletReducer from "./feature/walletSlice";
 import { baseApi } from "./api/baseApi";
 
@@ -23,6 +24,7 @@ export const store = configureStore({
     pockets: pocketsReducer,
     scheduledTransfers: scheduledTransfersReducer,
     budgets: budgetsReducer,
+    transactions: transactionsReducer,
     [baseApi.reducerPath]: baseApi.reducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),

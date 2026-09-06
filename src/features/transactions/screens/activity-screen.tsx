@@ -9,8 +9,9 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
-import { mockTransactions } from '@/features/transactions/mock/transactions';
 import { useTheme } from '@/hooks/use-theme';
+import { selectAllTransactions } from '@/redux/feature/transactionsSlice';
+import { useAppSelector } from '@/redux/hooks';
 import type { Transaction } from '@/types/transaction';
 import { groupByDay } from '@/utils/date';
 
@@ -20,14 +21,15 @@ export function ActivityScreen() {
   const router = useRouter();
   const theme = useTheme();
   const [query, setQuery] = useState('');
+  const allTransactions = useAppSelector(selectAllTransactions);
 
   const filtered = useMemo(() => {
-    if (!query.trim()) return mockTransactions;
+    if (!query.trim()) return allTransactions;
     const normalized = query.trim().toLowerCase();
-    return mockTransactions.filter((transaction) =>
+    return allTransactions.filter((transaction) =>
       transaction.title.toLowerCase().includes(normalized),
     );
-  }, [query]);
+  }, [allTransactions, query]);
 
   const groups = useMemo(
     () => groupByDay(filtered).map((group) => ({ title: group.label, data: group.data })),

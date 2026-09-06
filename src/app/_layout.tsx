@@ -15,6 +15,7 @@ import { usePocketsBootstrap } from '@/hooks/use-pockets-bootstrap';
 import { usePreferencesBootstrap } from '@/hooks/use-preferences-bootstrap';
 import { useScheduledTransfersBootstrap } from '@/hooks/use-scheduled-transfers-bootstrap';
 import { useSecurityBootstrap } from '@/hooks/use-security-bootstrap';
+import { useTransactionsBootstrap } from '@/hooks/use-transactions-bootstrap';
 import { useWalletBootstrap } from '@/hooks/use-wallet-bootstrap';
 import {
   selectCurrentUser,
@@ -52,6 +53,7 @@ function RootNavigator() {
   usePocketsBootstrap();
   useWalletBootstrap();
   useScheduledTransfersBootstrap();
+  useTransactionsBootstrap();
 
   const needsOnboarding = !!user && !isOnboarded;
   const isLocked = !!user && isOnboarded && isPreferenceLoaded && biometricEnabled && !isAppUnlocked;

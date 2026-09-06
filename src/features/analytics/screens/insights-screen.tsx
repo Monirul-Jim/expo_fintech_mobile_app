@@ -12,9 +12,9 @@ import { Radius, Spacing } from '@/constants/theme';
 import { CategoryBar } from '@/features/analytics/components/category-bar';
 import { computeCategoryBreakdown, computeIncomeExpenseTotals } from '@/features/analytics/utils/breakdown';
 import { CATEGORY_LABELS } from '@/features/transactions/components/category-icon';
-import { mockTransactions } from '@/features/transactions/mock/transactions';
 import { useTheme } from '@/hooks/use-theme';
 import { selectBudgets } from '@/redux/feature/budgetsSlice';
+import { selectAllTransactions } from '@/redux/feature/transactionsSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { formatMoney, money } from '@/types/money';
 
@@ -22,10 +22,11 @@ export function InsightsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const budgets = useAppSelector(selectBudgets);
-  const breakdown = useMemo(() => computeCategoryBreakdown(mockTransactions), []);
+  const transactions = useAppSelector(selectAllTransactions);
+  const breakdown = useMemo(() => computeCategoryBreakdown(transactions), [transactions]);
   const { incomeCents, expenseCents } = useMemo(
-    () => computeIncomeExpenseTotals(mockTransactions),
-    [],
+    () => computeIncomeExpenseTotals(transactions),
+    [transactions],
   );
 
   const budgetProgress = budgets.map((budget) => {

@@ -1,0 +1,53 @@
+import { supabase } from '@/lib/supabase';
+import { money } from '@/types/money';
+import type { Transaction } from '@/types/transaction';
+
+type ActivityKind = 'transfer_sent' | 'transfer_received' | 'purchase';
+type ActivityStatus = 'completed' | 'declined';
+
+type ActivityRow = {
+  id: string;
+  kind: ActivityKind;
+  counterparty_name: string | null;
+  amount_cents: number;
+  status: ActivityStatus;
+  decline_reason: string | null;
+  created_at: string;
+};
+
+function toTransaction(row: ActivityRow): Transaction {
+  const name = row.counterparty_name ?? 'a NexaPay user';
+  const isDeclined = row.status === 'declined';
+
+  if (row.kind === 'purchase') {
+    return {
+      id: row.id,
+      title: isDeclined ? `Declined at ${name}` : `Paid at ${name}`,
+      subtitle: isDeclined ? row.decline_reason ?? undefined : undefined,
+      amount: money(-row.amount_cents),
+      direction: 'DEBIT',
+      status: isDeclined ? 'FAILED' : 'COMPLETED',
+      category: 'SHOPPING',
+      occurredAt: row.created_at,
+    };
+  }
+
+  const isSent = row.kind === 'transfer_sent';
+  return {
+    id: row.id,
+    title: isSent ? `Sent to ${name}` : `Received from ${name}`,
+    amount: money(isSent ? -row.amount_cents : row.amount_cents),
+    direction: isSent ? 'DEBIT' : 'CREDIT',
+    status: 'COMPLETED',
+    category: 'TRANSFER',
+    occurredAt: row.created_at,
+  };
+}
+
+/** The caller's own real activity: P2P transfers (sent/received) and merchant purchases (including declines), merged and sorted. */
+export async function listMyActivity(): Promise<Transaction[]> {
+  const { data, error } = await supabase.rpc('list_my_activity');
+  if (error) throw error;
+
+  return (data as ActivityRow[]).map(toTransaction);
+}

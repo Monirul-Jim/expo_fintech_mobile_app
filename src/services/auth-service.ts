@@ -11,6 +11,7 @@ export function toAuthUser(user: User): TAuthUser {
     email: user.email ?? '',
     phone: metadata.phone ?? '',
     avatarUrl: metadata.avatar_url,
+    bankName: metadata.bank_name,
   };
 }
 
@@ -60,8 +61,10 @@ export async function markKycCompleted() {
   if (error) throw error;
 }
 
-export async function updateProfile(fullName: string, phone: string) {
-  const { error } = await supabase.auth.updateUser({ data: { full_name: fullName, phone } });
+export async function updateProfile(fullName: string, phone: string, bankName: string) {
+  const { error } = await supabase.auth.updateUser({
+    data: { full_name: fullName, phone, bank_name: bankName || null },
+  });
   if (error) throw error;
 }
 

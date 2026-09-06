@@ -7,6 +7,7 @@ export type TAuthUser = {
   email: string;
   phone: string;
   avatarUrl?: string;
+  bankName?: string;
 };
 
 type TAuthState = {

@@ -12,15 +12,17 @@ import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { TextField } from '@/components/ui/text-field';
 import { Radius, Spacing } from '@/constants/theme';
+import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
 import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { contribute, selectRoundUps } from '@/redux/feature/pocketsSlice';
 import { addScheduledTransfer } from '@/redux/feature/scheduledTransfersSlice';
+import { addRealTransaction } from '@/redux/feature/transactionsSlice';
 import { debit } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { contributeToPocket } from '@/services/pocket-service';
 import { createScheduledTransfer } from '@/services/scheduled-transfer-service';
-import { adjustWalletBalance } from '@/services/wallet-service';
+import { adjustWalletBalance, transferFunds } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
 import type { TransferFrequency } from '@/types/scheduled-transfer';
 import type { Recipient } from '@/types/user';
@@ -35,9 +37,11 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
+  const notify = useNotify();
   const roundUps = useAppSelector(selectRoundUps);
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [repeatEnabled, setRepeatEnabled] = useState(false);
   const [frequency, setFrequency] = useState<TransferFrequency>('MONTHLY');
   const amount = money(amountInCents);
@@ -45,43 +49,74 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
   const spareChangeCents = roundUps.enabled ? (100 - (amountInCents % 100)) % 100 : 0;
   const totalDebitCents = amountInCents + spareChangeCents;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!user) return;
     setIsSubmitting(true);
-    // No backend yet for the transfer itself — the API phase will replace this
-    // with a real transfer request guarded by an idempotency key. The wallet
-    // debit and any scheduled transfer are already real, though.
-    setTimeout(async () => {
-      dispatch(debit(totalDebitCents));
-      adjustWalletBalance(user.id, -totalDebitCents).catch(() => {});
+    setSubmitError(null);
 
-      if (spareChangeCents > 0) {
-        dispatch(contribute({ id: roundUps.pocketId, amountCents: spareChangeCents }));
-        contributeToPocket(roundUps.pocketId, spareChangeCents).catch(() => {});
+    try {
+      // Real, atomic P2P transfer: debits this wallet and credits the
+      // recipient's server-side, and notifies them.
+      await transferFunds(recipient.id, amountInCents);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Could not send this transfer.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    dispatch(debit(totalDebitCents));
+    dispatch(
+      addRealTransaction({
+        id: `local_${Date.now()}`,
+        title: `Sent to ${recipient.fullName}`,
+        amount: money(-amountInCents),
+        direction: 'DEBIT',
+        status: 'COMPLETED',
+        category: 'TRANSFER',
+        occurredAt: new Date().toISOString(),
+      }),
+    );
+    // transfer_funds() only notifies the recipient server-side — the sender
+    // gets their own confirmation from here.
+    notify({
+      kind: 'transaction',
+      title: 'Money sent',
+      body: `You sent ${formatMoney(money(amountInCents))} to ${recipient.fullName}`,
+    });
+
+    if (spareChangeCents > 0) {
+      dispatch(contribute({ id: roundUps.pocketId, amountCents: spareChangeCents }));
+      adjustWalletBalance(user.id, -spareChangeCents).catch(() => {});
+      contributeToPocket(roundUps.pocketId, spareChangeCents).catch(() => {});
+    }
+
+    if (repeatEnabled) {
+      const nextRunAt = new Date();
+      nextRunAt.setDate(nextRunAt.getDate() + (frequency === 'WEEKLY' ? 7 : 30));
+      try {
+        const transfer = await createScheduledTransfer(user.id, {
+          recipientId: recipient.id,
+          recipientName: recipient.fullName,
+          amountCents: amountInCents,
+          frequency,
+          nextRunAt: nextRunAt.toISOString(),
+        });
+        dispatch(addScheduledTransfer(transfer));
+      } catch {
+        // Non-critical — the one-off transfer already went through above.
       }
+    }
 
-      if (repeatEnabled) {
-        const nextRunAt = new Date();
-        nextRunAt.setDate(nextRunAt.getDate() + (frequency === 'WEEKLY' ? 7 : 30));
-        try {
-          const transfer = await createScheduledTransfer(user.id, {
-            recipientId: recipient.id,
-            recipientName: recipient.fullName,
-            amountCents: amountInCents,
-            frequency,
-            nextRunAt: nextRunAt.toISOString(),
-          });
-          dispatch(addScheduledTransfer(transfer));
-        } catch {
-          // Non-critical — the one-off transfer still goes through below.
-        }
-      }
-
-      router.replace({
-        pathname: '/send-money/success',
-        params: { recipientId: recipient.id, amountInCents: String(amountInCents) },
-      });
-    }, 600);
+    router.replace({
+      pathname: '/send-money/success',
+      params: {
+        recipientId: recipient.id,
+        recipientName: recipient.fullName,
+        handle: recipient.handle,
+        bankName: recipient.bankName ?? '',
+        amountInCents: String(amountInCents),
+      },
+    });
   };
 
   return (
@@ -94,7 +129,9 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
           {formatMoney(amount)}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          to {recipient.fullName} ({recipient.handle})
+          to {recipient.fullName}
+          {recipient.handle ? ` (${recipient.handle})` : ''}
+          {recipient.bankName ? ` · ${recipient.bankName}` : ''}
         </ThemedText>
       </View>
 
@@ -160,6 +197,12 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
           </View>
         ) : null}
       </Surface>
+
+      {submitError ? (
+        <ThemedText type="small" themeColor="danger">
+          {submitError}
+        </ThemedText>
+      ) : null}
 
       <Button
         label="Confirm & send"

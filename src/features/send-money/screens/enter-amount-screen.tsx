@@ -40,7 +40,13 @@ export function EnterAmountScreen({ recipient }: { recipient: Recipient }) {
   const handleContinue = () => {
     router.push({
       pathname: '/send-money/review',
-      params: { recipientId: recipient.id, amountInCents: String(amountInCents) },
+      params: {
+        recipientId: recipient.id,
+        recipientName: recipient.fullName,
+        handle: recipient.handle,
+        bankName: recipient.bankName ?? '',
+        amountInCents: String(amountInCents),
+      },
     });
   };
 
@@ -52,6 +58,9 @@ export function EnterAmountScreen({ recipient }: { recipient: Recipient }) {
           Sending to
         </ThemedText>
         <ThemedText type="smallBold">{recipient.fullName}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {[recipient.handle, recipient.bankName].filter(Boolean).join(' · ')}
+        </ThemedText>
       </View>
 
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.one }}>

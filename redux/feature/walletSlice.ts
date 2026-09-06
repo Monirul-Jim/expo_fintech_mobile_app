@@ -4,12 +4,14 @@ import { RootState } from "../store";
 type TWalletState = {
   balanceInCents: number;
   accountNumberLast4: string;
+  accountNumber: string;
   isLoaded: boolean;
 };
 
 const initialState: TWalletState = {
   balanceInCents: 0,
   accountNumberLast4: "",
+  accountNumber: "",
   isLoaded: false,
 };
 
@@ -17,9 +19,13 @@ const walletSlice = createSlice({
   name: "wallet",
   initialState,
   reducers: {
-    setWallet: (state, action: PayloadAction<{ balanceInCents: number; accountNumberLast4: string }>) => {
+    setWallet: (
+      state,
+      action: PayloadAction<{ balanceInCents: number; accountNumberLast4: string; accountNumber: string }>,
+    ) => {
       state.balanceInCents = action.payload.balanceInCents;
       state.accountNumberLast4 = action.payload.accountNumberLast4;
+      state.accountNumber = action.payload.accountNumber;
       state.isLoaded = true;
     },
     credit: (state, action: PayloadAction<number>) => {
@@ -31,6 +37,7 @@ const walletSlice = createSlice({
     resetWallet: (state) => {
       state.balanceInCents = 0;
       state.accountNumberLast4 = "";
+      state.accountNumber = "";
       state.isLoaded = false;
     },
   },

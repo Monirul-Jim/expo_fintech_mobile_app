@@ -19,7 +19,13 @@ export function useWalletBootstrap() {
     let isMounted = true;
     getWallet(userId).then((wallet) => {
       if (isMounted) {
-        dispatch(setWallet({ balanceInCents: wallet.balanceCents, accountNumberLast4: wallet.accountNumberLast4 }));
+        dispatch(
+          setWallet({
+            balanceInCents: wallet.balanceCents,
+            accountNumberLast4: wallet.accountNumberLast4,
+            accountNumber: wallet.accountNumber,
+          }),
+        );
       }
     });
     return () => {
