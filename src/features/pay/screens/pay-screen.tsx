@@ -17,6 +17,7 @@ import Animated, {
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { FrozenCardNotice } from '@/components/ui/frozen-card-notice';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
@@ -27,6 +28,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
 import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { addRealTransaction } from '@/redux/feature/transactionsSlice';
+import { debit, selectWallet } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { payMerchant } from '@/services/purchase-service';
 import { formatMoney, money } from '@/types/money';
@@ -51,6 +53,7 @@ export function PayScreen() {
   const router = useRouter();
   const theme = useTheme();
   const user = useAppSelector(selectCurrentUser);
+  const wallet = useAppSelector(selectWallet);
   const [tab, setTab] = useState<Tab>('myCode');
 
   const qrValue = buildPaymentQrValue({
@@ -95,6 +98,8 @@ export function PayScreen() {
             onPress={() => Share.share({ message: qrValue })}
           />
         </View>
+      ) : wallet.isFrozen ? (
+        <FrozenCardNotice isReportedLost={wallet.isReportedLost} />
       ) : (
         <ScanTab onFound={handleFound} onDone={() => router.back()} />
       )}
@@ -288,6 +293,7 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
         return;
       }
 
+      dispatch(debit(amountInCents));
       dispatch(
         addRealTransaction({
           id: nextLocalTransactionId(),

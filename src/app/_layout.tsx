@@ -7,16 +7,19 @@ import { Provider } from 'react-redux';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { KycScreen } from '@/features/auth/screens/kyc-screen';
 import { LockScreen } from '@/features/auth/screens/lock-screen';
+import { useActivityRealtime } from '@/hooks/use-activity-realtime';
 import { useAuthBootstrap } from '@/hooks/use-auth-bootstrap';
 import { useBankAccountsBootstrap } from '@/hooks/use-bank-accounts-bootstrap';
 import { useLocalNotificationsBootstrap } from '@/hooks/use-local-notifications-bootstrap';
 import { useNotificationsBootstrap } from '@/hooks/use-notifications-bootstrap';
+import { useNotificationsRealtime } from '@/hooks/use-notifications-realtime';
 import { usePocketsBootstrap } from '@/hooks/use-pockets-bootstrap';
 import { usePreferencesBootstrap } from '@/hooks/use-preferences-bootstrap';
 import { useScheduledTransfersBootstrap } from '@/hooks/use-scheduled-transfers-bootstrap';
 import { useSecurityBootstrap } from '@/hooks/use-security-bootstrap';
 import { useTransactionsBootstrap } from '@/hooks/use-transactions-bootstrap';
 import { useWalletBootstrap } from '@/hooks/use-wallet-bootstrap';
+import { useWalletRealtime } from '@/hooks/use-wallet-realtime';
 import {
   selectCurrentUser,
   selectIsAuthBootstrapped,
@@ -54,6 +57,9 @@ function RootNavigator() {
   useWalletBootstrap();
   useScheduledTransfersBootstrap();
   useTransactionsBootstrap();
+  useWalletRealtime();
+  useNotificationsRealtime();
+  useActivityRealtime();
 
   const needsOnboarding = !!user && !isOnboarded;
   const isLocked = !!user && isOnboarded && isPreferenceLoaded && biometricEnabled && !isAppUnlocked;

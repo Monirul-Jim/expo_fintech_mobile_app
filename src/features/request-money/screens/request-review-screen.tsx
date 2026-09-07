@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
+import { useNotify } from '@/hooks/use-notify';
+import { createMoneyRequest } from '@/services/money-request-service';
 import { formatMoney, money } from '@/types/money';
 import type { Recipient } from '@/types/user';
 
@@ -18,19 +20,38 @@ export type RequestReviewScreenProps = {
 
 export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScreenProps) {
   const router = useRouter();
+  const notify = useNotify();
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const amount = money(amountInCents);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     setIsSubmitting(true);
-    // No backend yet — the API phase will replace this with a real request-money call.
-    setTimeout(() => {
+    setError(null);
+    try {
+      await createMoneyRequest(payer.id, amountInCents, note);
+      // create_money_request() already notifies the payer server-side —
+      // this confirms it to the requester too.
+      notify({
+        kind: 'transaction',
+        title: 'Request sent',
+        body: `You requested ${formatMoney(amount)} from ${payer.fullName}`,
+      });
       router.replace({
         pathname: '/request-money/success',
-        params: { payerId: payer.id, amountInCents: String(amountInCents) },
+        params: {
+          payerId: payer.id,
+          payerName: payer.fullName,
+          handle: payer.handle,
+          bankName: payer.bankName ?? '',
+          amountInCents: String(amountInCents),
+        },
       });
-    }, 500);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Could not send this request.');
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -43,7 +64,9 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
           {formatMoney(amount)}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          from {payer.fullName} ({payer.handle})
+          from {payer.fullName}
+          {payer.handle ? ` (${payer.handle})` : ''}
+          {payer.bankName ? ` · ${payer.bankName}` : ''}
         </ThemedText>
       </View>
 
@@ -53,6 +76,12 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
         value={note}
         onChangeText={setNote}
       />
+
+      {error ? (
+        <ThemedText type="small" themeColor="danger">
+          {error}
+        </ThemedText>
+      ) : null}
 
       <Button label="Send request" onPress={handleSend} loading={isSubmitting} disabled={isSubmitting} />
     </ScreenContainer>

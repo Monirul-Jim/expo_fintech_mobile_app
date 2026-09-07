@@ -32,8 +32,10 @@ export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
           </ThemedText>
           {transaction.status !== 'COMPLETED' ? (
             <Pill
-              label={transaction.status === 'PENDING' ? 'Pending' : 'Failed'}
-              tone={transaction.status === 'PENDING' ? 'warning' : 'danger'}
+              label={
+                transaction.status === 'PENDING' ? 'Pending' : transaction.status === 'REVERSED' ? 'Reversed' : 'Failed'
+              }
+              tone={transaction.status === 'PENDING' ? 'warning' : transaction.status === 'REVERSED' ? 'primary' : 'danger'}
             />
           ) : null}
         </View>

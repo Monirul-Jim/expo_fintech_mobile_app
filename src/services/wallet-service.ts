@@ -4,21 +4,35 @@ export type WalletRecord = {
   balanceCents: number;
   accountNumberLast4: string;
   accountNumber: string;
+  isFrozen: boolean;
+  isReportedLost: boolean;
 };
 
+const WALLET_COLUMNS = 'balance_cents, account_number_last4, account_number, is_frozen, is_reported_lost';
+
+type WalletRow = {
+  balance_cents: number;
+  account_number_last4: string;
+  account_number: string;
+  is_frozen: boolean;
+  is_reported_lost: boolean;
+};
+
+function toWalletRecord(row: WalletRow): WalletRecord {
+  return {
+    balanceCents: row.balance_cents,
+    accountNumberLast4: row.account_number_last4,
+    accountNumber: row.account_number,
+    isFrozen: row.is_frozen,
+    isReportedLost: row.is_reported_lost,
+  };
+}
+
 export async function getWallet(userId: string): Promise<WalletRecord> {
-  const { data, error } = await supabase
-    .from('wallets')
-    .select('balance_cents, account_number_last4, account_number')
-    .eq('user_id', userId)
-    .single();
+  const { data, error } = await supabase.from('wallets').select(WALLET_COLUMNS).eq('user_id', userId).single();
   if (error) throw error;
 
-  return {
-    balanceCents: data.balance_cents,
-    accountNumberLast4: data.account_number_last4,
-    accountNumber: data.account_number,
-  };
+  return toWalletRecord(data);
 }
 
 /** Atomic server-side balance change (see `adjust_wallet_balance` migration) — pass a negative delta to debit. */
@@ -28,12 +42,15 @@ export async function adjustWalletBalance(userId: string, deltaCents: number): P
     .single();
   if (error) throw error;
 
-  const row = data as { balance_cents: number; account_number_last4: string; account_number: string };
-  return {
-    balanceCents: row.balance_cents,
-    accountNumberLast4: row.account_number_last4,
-    accountNumber: row.account_number,
-  };
+  return toWalletRecord(data as WalletRow);
+}
+
+/** Adds money to the caller's own wallet — blocked server-side while the card is frozen/reported. */
+export async function topUpWallet(amountCents: number): Promise<WalletRecord> {
+  const { data, error } = await supabase.rpc('top_up_wallet', { p_amount_cents: amountCents }).single();
+  if (error) throw error;
+
+  return toWalletRecord(data as WalletRow);
 }
 
 /**
@@ -46,5 +63,22 @@ export async function transferFunds(recipientUserId: string, amountCents: number
     p_recipient_id: recipientUserId,
     p_amount_cents: amountCents,
   });
+  if (error) throw error;
+}
+
+/**
+ * Freeze/unfreeze the card. `reportedLost` should only be true when this
+ * came from the "Report lost or stolen" flow — a plain freeze toggle leaves
+ * it false so Undo only appears where it was actually reported.
+ */
+export async function setCardFrozen(userId: string, frozen: boolean, reportedLost = false): Promise<void> {
+  const { error } = await supabase
+    .from('wallets')
+    .update({
+      is_frozen: frozen,
+      is_reported_lost: reportedLost,
+      frozen_at: frozen ? new Date().toISOString() : null,
+    })
+    .eq('user_id', userId);
   if (error) throw error;
 }

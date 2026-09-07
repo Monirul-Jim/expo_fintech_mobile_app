@@ -1,14 +1,21 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 
-import { getRecipientById } from '@/features/send-money/mock/recipients';
 import { RequestReviewScreen } from '@/features/request-money/screens/request-review-screen';
+import type { Recipient } from '@/types/user';
 
 export default function RequestReviewRoute() {
-  const { payerId, amountInCents } = useLocalSearchParams<{
+  const { payerId, payerName, handle, bankName, amountInCents } = useLocalSearchParams<{
     payerId: string;
+    payerName?: string;
+    handle?: string;
+    bankName?: string;
     amountInCents: string;
   }>();
-  const payer = getRecipientById(payerId);
+
+  const payer: Recipient | undefined =
+    payerId && payerName
+      ? { id: payerId, fullName: payerName, handle: handle ?? '', bankName: bankName || undefined }
+      : undefined;
 
   if (!payer || !amountInCents) return <Redirect href="/request-money" />;
 

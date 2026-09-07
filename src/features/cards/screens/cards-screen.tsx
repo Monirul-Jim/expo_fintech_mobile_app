@@ -9,19 +9,43 @@ import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { VirtualCardVisual } from '@/features/cards/components/virtual-card';
+import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
-import { selectPrimaryCard, setCardStatus } from '@/redux/feature/cardsSlice';
+import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
+import { setCardFrozenState, selectWallet } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { setCardFrozen } from '@/services/wallet-service';
 
 export function CardsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
+  const notify = useNotify();
+  const user = useAppSelector(selectCurrentUser);
+  const wallet = useAppSelector(selectWallet);
   const card = useAppSelector(selectPrimaryCard);
   const [revealed, setRevealed] = useState(false);
+  const [isToggling, setIsToggling] = useState(false);
 
-  const toggleFreeze = () => {
-    dispatch(setCardStatus({ id: card.id, status: card.status === 'ACTIVE' ? 'FROZEN' : 'ACTIVE' }));
+  const toggleFreeze = async (next: boolean) => {
+    if (!user || isToggling) return;
+    setIsToggling(true);
+    // Optimistic — the real transaction-blocking check always runs
+    // server-side regardless of what the UI shows.
+    dispatch(setCardFrozenState({ isFrozen: next, isReportedLost: false }));
+    try {
+      await setCardFrozen(user.id, next, false);
+      notify({
+        kind: 'security',
+        title: next ? 'Card frozen' : 'Card unfrozen',
+        body: next ? 'No new transactions will be approved.' : 'Your card can be used again.',
+      });
+    } catch {
+      dispatch(setCardFrozenState({ isFrozen: !next, isReportedLost: wallet.isReportedLost }));
+    } finally {
+      setIsToggling(false);
+    }
   };
 
   return (
@@ -38,8 +62,18 @@ export function CardsScreen() {
             </IconCircle>
           }
           title="Freeze card"
-          subtitle="Temporarily block new transactions"
-          trailing={<Switch value={card.status === 'FROZEN'} onValueChange={toggleFreeze} />}
+          subtitle={
+            wallet.isReportedLost
+              ? 'Reported lost or stolen — undo it in Report card'
+              : 'Temporarily block new transactions'
+          }
+          trailing={
+            <Switch
+              value={card.status === 'FROZEN'}
+              onValueChange={toggleFreeze}
+              disabled={wallet.isReportedLost || isToggling}
+            />
+          }
         />
         <ListRow
           leading={

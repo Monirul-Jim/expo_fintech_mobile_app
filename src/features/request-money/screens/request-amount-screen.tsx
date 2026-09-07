@@ -35,7 +35,13 @@ export function RequestAmountScreen({ payer }: { payer: Recipient }) {
   const handleContinue = () => {
     router.push({
       pathname: '/request-money/review',
-      params: { payerId: payer.id, amountInCents: String(amountInCents) },
+      params: {
+        payerId: payer.id,
+        payerName: payer.fullName,
+        handle: payer.handle,
+        bankName: payer.bankName ?? '',
+        amountInCents: String(amountInCents),
+      },
     });
   };
 

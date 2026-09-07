@@ -4,12 +4,14 @@ import { FlatList, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Divider } from '@/components/ui/divider';
+import { FrozenCardNotice } from '@/components/ui/frozen-card-notice';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Spacing } from '@/constants/theme';
 import { selectBankAccounts } from '@/redux/feature/bankAccountsSlice';
 import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
+import { selectWallet } from '@/redux/feature/walletSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import type { BankAccount } from '@/types/bank-account';
@@ -19,10 +21,19 @@ export function SelectSourceScreen() {
   const theme = useTheme();
   const bankAccounts = useAppSelector(selectBankAccounts);
   const card = useAppSelector(selectPrimaryCard);
+  const wallet = useAppSelector(selectWallet);
 
   const goToAmount = (sourceId: string) => {
     router.push({ pathname: '/top-up/amount', params: { sourceId } });
   };
+
+  if (wallet.isFrozen) {
+    return (
+      <ScreenContainer scrollable={false}>
+        <FrozenCardNotice isReportedLost={wallet.isReportedLost} />
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer scrollable={false}>

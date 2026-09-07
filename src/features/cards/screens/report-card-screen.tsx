@@ -10,42 +10,85 @@ import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
+import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
-import { reportLostOrStolen, selectPrimaryCard } from '@/redux/feature/cardsSlice';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
+import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
+import { setCardFrozenState, selectWallet } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { setCardFrozen } from '@/services/wallet-service';
 
 export function ReportCardScreen() {
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
+  const notify = useNotify();
+  const user = useAppSelector(selectCurrentUser);
+  const wallet = useAppSelector(selectWallet);
   const card = useAppSelector(selectPrimaryCard);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [reported, setReported] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleReport = () => {
+  const handleReport = async () => {
+    if (!user) return;
     setIsSubmitting(true);
-    // No backend yet — the API phase wires this to a real card-blocking request.
-    setTimeout(() => {
-      dispatch(reportLostOrStolen({ id: card.id }));
+    setError(null);
+    try {
+      await setCardFrozen(user.id, true, true);
+      dispatch(setCardFrozenState({ isFrozen: true, isReportedLost: true }));
+      notify({
+        kind: 'security',
+        title: 'Card reported lost or stolen',
+        body: `•••• ${card.last4} is frozen. No new transactions will be approved.`,
+      });
+    } catch (reportError) {
+      setError(reportError instanceof Error ? reportError.message : 'Could not report this card.');
+    } finally {
       setIsSubmitting(false);
-      setReported(true);
-    }, 800);
+    }
   };
 
-  if (reported) {
+  const handleUndo = async () => {
+    if (!user) return;
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      await setCardFrozen(user.id, false, false);
+      dispatch(setCardFrozenState({ isFrozen: false, isReportedLost: false }));
+      notify({
+        kind: 'security',
+        title: 'Report undone',
+        body: `•••• ${card.last4} is active again.`,
+      });
+    } catch (undoError) {
+      setError(undoError instanceof Error ? undoError.message : 'Could not undo the report.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (wallet.isReportedLost) {
     return (
       <ScreenContainer scrollable={false}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three }}>
-          <IconCircle size={72} backgroundColor="successMuted">
-            <Ionicons name="checkmark" size={36} color={theme.success} />
+          <IconCircle size={72} backgroundColor="dangerMuted">
+            <Ionicons name="snow-outline" size={36} color={theme.danger} />
           </IconCircle>
           <ThemedText type="subtitle" style={{ textAlign: 'center' }}>
-            Card frozen & reported
+            Card reported lost or stolen
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            A replacement card will arrive within 5-7 business days
+            •••• {card.last4} is frozen. No sends, payments, or purchases will be approved until you undo this.
           </ThemedText>
         </View>
+
+        {error ? (
+          <ThemedText type="small" themeColor="danger" style={{ textAlign: 'center' }}>
+            {error}
+          </ThemedText>
+        ) : null}
+
+        <Button label="Undo — this was a mistake" variant="secondary" onPress={handleUndo} loading={isSubmitting} />
         <Button label="Done" onPress={() => router.replace('/(app)/cards')} />
       </ScreenContainer>
     );
@@ -65,7 +108,7 @@ export function ReportCardScreen() {
           Report card lost or stolen
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          •••• {card.last4} will be permanently blocked
+          •••• {card.last4} will be blocked immediately
         </ThemedText>
       </View>
 
@@ -82,13 +125,19 @@ export function ReportCardScreen() {
         <ListRow
           leading={
             <IconCircle backgroundColor="primaryMuted">
-              <Ionicons name="card-outline" size={20} color={theme.primary} />
+              <Ionicons name="arrow-undo-outline" size={20} color={theme.primary} />
             </IconCircle>
           }
-          title="Replacement card ordered"
-          subtitle="Arrives in 5-7 business days"
+          title="Made a mistake?"
+          subtitle="You can undo this from the same screen"
         />
       </Surface>
+
+      {error ? (
+        <ThemedText type="small" themeColor="danger">
+          {error}
+        </ThemedText>
+      ) : null}
 
       <Button
         label="Freeze & report card"

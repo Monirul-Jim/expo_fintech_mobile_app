@@ -1,6 +1,6 @@
 import type { Money } from '@/types/money';
 
-export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED';
+export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | 'REVERSED';
 
 export type TransactionDirection = 'CREDIT' | 'DEBIT';
 

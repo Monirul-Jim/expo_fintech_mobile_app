@@ -21,6 +21,7 @@ import { addRealTransaction } from '@/redux/feature/transactionsSlice';
 import { debit } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { contributeToPocket } from '@/services/pocket-service';
+import { scheduleReversalSweep } from '@/services/reversal-sweep-service';
 import { createScheduledTransfer } from '@/services/scheduled-transfer-service';
 import { adjustWalletBalance, transferFunds } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
@@ -58,6 +59,9 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
       // Real, atomic P2P transfer: debits this wallet and credits the
       // recipient's server-side, and notifies them.
       await transferFunds(recipient.id, amountInCents);
+      // If the recipient's account turns out to be frozen, this bounces the
+      // payment back within seconds instead of waiting for the periodic cron.
+      scheduleReversalSweep();
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Could not send this transfer.');
       setIsSubmitting(false);

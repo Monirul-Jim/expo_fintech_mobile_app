@@ -20,6 +20,7 @@ const STATUS_TONE: Record<TransactionStatus, PillTone> = {
   COMPLETED: 'success',
   PENDING: 'warning',
   FAILED: 'danger',
+  REVERSED: 'primary',
 };
 
 export function TransactionDetailScreen({ transaction }: { transaction: Transaction }) {

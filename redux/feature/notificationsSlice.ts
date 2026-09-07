@@ -18,6 +18,9 @@ const notificationsSlice = createSlice({
       state.items = action.payload;
     },
     addNotification: (state, action: PayloadAction<AppNotification>) => {
+      // Idempotent — the same notification can arrive both from an optimistic
+      // local dispatch (useNotify) and the realtime echo of its own insert.
+      if (state.items.some((item) => item.id === action.payload.id)) return;
       state.items.unshift(action.payload);
     },
     markRead: (state, action: PayloadAction<string>) => {

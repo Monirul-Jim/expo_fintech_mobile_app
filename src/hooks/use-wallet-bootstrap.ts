@@ -24,6 +24,8 @@ export function useWalletBootstrap() {
             balanceInCents: wallet.balanceCents,
             accountNumberLast4: wallet.accountNumberLast4,
             accountNumber: wallet.accountNumber,
+            isFrozen: wallet.isFrozen,
+            isReportedLost: wallet.isReportedLost,
           }),
         );
       }

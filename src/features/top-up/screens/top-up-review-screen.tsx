@@ -13,7 +13,7 @@ import { credit } from '@/redux/feature/walletSlice';
 import { selectBankAccounts } from '@/redux/feature/bankAccountsSlice';
 import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { adjustWalletBalance } from '@/services/wallet-service';
+import { topUpWallet } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
 
 export type TopUpReviewScreenProps = {
@@ -28,6 +28,7 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
   const bankAccounts = useAppSelector(selectBankAccounts);
   const card = useAppSelector(selectPrimaryCard);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const amount = money(amountInCents);
 
   const bankAccount = bankAccounts.find((account) => account.id === sourceId);
@@ -37,14 +38,19 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
       ? `${card.network} card •••• ${card.last4}`
       : 'Funding source';
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!user) return;
     setIsSubmitting(true);
-    setTimeout(() => {
+    setError(null);
+
+    try {
+      await topUpWallet(amountInCents);
       dispatch(credit(amountInCents));
-      adjustWalletBalance(user.id, amountInCents).catch(() => {});
       router.replace({ pathname: '/top-up/success', params: { amountInCents: String(amountInCents) } });
-    }, 500);
+    } catch (topUpError) {
+      setError(topUpError instanceof Error ? topUpError.message : 'Could not add money.');
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -64,6 +70,12 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
         <Divider />
         <DetailRow label="Fee" value="Free" />
       </Surface>
+
+      {error ? (
+        <ThemedText type="small" themeColor="danger">
+          {error}
+        </ThemedText>
+      ) : null}
 
       <Button label="Confirm" onPress={handleConfirm} loading={isSubmitting} disabled={isSubmitting} />
     </ScreenContainer>

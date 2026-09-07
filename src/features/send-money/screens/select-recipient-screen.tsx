@@ -1,28 +1,51 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Divider } from '@/components/ui/divider';
 import { EmptyState } from '@/components/ui/empty-state';
+import { FrozenCardNotice } from '@/components/ui/frozen-card-notice';
 import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { selectCurrentUser } from '@/redux/feature/authSlice';
+import { selectWallet } from '@/redux/feature/walletSlice';
+import { useAppSelector } from '@/redux/hooks';
 import { findAccountsByNumber, type AccountLookupResult } from '@/services/account-directory-service';
+import { listSavedRecipients, saveRecipient, unsaveRecipient } from '@/services/saved-recipient-service';
 
 export function SelectRecipientScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const user = useAppSelector(selectCurrentUser);
+  const wallet = useAppSelector(selectWallet);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<AccountLookupResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedRecipients, setSavedRecipients] = useState<AccountLookupResult[]>([]);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [isSavingId, setIsSavingId] = useState<string | null>(null);
 
   const trimmedQuery = query.trim();
+
+  const refreshSaved = () => {
+    listSavedRecipients()
+      .then((accounts) => {
+        setSavedRecipients(accounts);
+        setSavedIds(new Set(accounts.map((account) => account.userId)));
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    refreshSaved();
+  }, []);
 
   useEffect(() => {
     if (!trimmedQuery) return;
@@ -49,8 +72,9 @@ export function SelectRecipientScreen() {
     };
   }, [trimmedQuery]);
 
-  const displayedResults = trimmedQuery ? results : [];
-  const displayedError = trimmedQuery ? error : null;
+  const isBrowsingSaved = !trimmedQuery;
+  const displayedResults = isBrowsingSaved ? savedRecipients : results;
+  const displayedError = isBrowsingSaved ? null : error;
 
   const handleSelect = (account: AccountLookupResult) => {
     router.push({
@@ -63,6 +87,32 @@ export function SelectRecipientScreen() {
       },
     });
   };
+
+  const toggleSaved = async (account: AccountLookupResult) => {
+    if (!user || isSavingId) return;
+    const alreadySaved = savedIds.has(account.userId);
+    setIsSavingId(account.userId);
+    try {
+      if (alreadySaved) {
+        await unsaveRecipient(user.id, account.userId);
+      } else {
+        await saveRecipient(user.id, account.userId);
+      }
+      refreshSaved();
+    } catch {
+      // Non-critical — the save/unsave just silently doesn't stick this time.
+    } finally {
+      setIsSavingId(null);
+    }
+  };
+
+  if (wallet.isFrozen) {
+    return (
+      <ScreenContainer scrollable={false}>
+        <FrozenCardNotice isReportedLost={wallet.isReportedLost} />
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer scrollable={false}>
@@ -86,10 +136,21 @@ export function SelectRecipientScreen() {
               error={displayedError ?? undefined}
               helperText={displayedError ? undefined : "Ask them for their NexaPay account number"}
             />
+            {isBrowsingSaved && savedRecipients.length > 0 ? (
+              <ThemedText type="smallBold" themeColor="textSecondary">
+                Saved
+              </ThemedText>
+            ) : null}
           </View>
         }
         ListEmptyComponent={
-          trimmedQuery && !isSearching && !displayedError ? (
+          isBrowsingSaved ? (
+            <EmptyState
+              icon={<Ionicons name="bookmark-outline" size={32} color={theme.textSecondary} />}
+              title="No saved recipients yet"
+              description="Search an account number and tap the bookmark to save it for next time"
+            />
+          ) : trimmedQuery && !isSearching && !displayedError ? (
             <EmptyState
               icon={<Ionicons name="person-remove-outline" size={32} color={theme.textSecondary} />}
               title="No account found"
@@ -98,18 +159,30 @@ export function SelectRecipientScreen() {
           ) : null
         }
         ItemSeparatorComponent={Divider}
-        renderItem={({ item: account }) => (
-          <ListRow
-            leading={<Avatar name={account.fullName} />}
-            title={account.fullName}
-            subtitle={
-              account.bankName
-                ? `•••• ${account.accountNumber.slice(-4)} · ${account.bankName}`
-                : `•••• ${account.accountNumber.slice(-4)}`
-            }
-            onPress={() => handleSelect(account)}
-          />
-        )}
+        renderItem={({ item: account }) => {
+          const isSaved = savedIds.has(account.userId);
+          return (
+            <ListRow
+              leading={<Avatar name={account.fullName} />}
+              title={account.fullName}
+              subtitle={
+                account.bankName
+                  ? `•••• ${account.accountNumber.slice(-4)} · ${account.bankName}`
+                  : `•••• ${account.accountNumber.slice(-4)}`
+              }
+              onPress={() => handleSelect(account)}
+              trailing={
+                <Pressable onPress={() => toggleSaved(account)} hitSlop={8} disabled={isSavingId === account.userId}>
+                  <Ionicons
+                    name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                    size={20}
+                    color={isSaved ? theme.primary : theme.textSecondary}
+                  />
+                </Pressable>
+              }
+            />
+          );
+        }}
       />
     </ScreenContainer>
   );
