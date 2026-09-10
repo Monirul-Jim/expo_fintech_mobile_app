@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline';
 export type ButtonSize = 'medium' | 'large';
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
@@ -15,6 +15,7 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   loading?: boolean;
   fullWidth?: boolean;
   icon?: ReactNode;
+  style?: StyleProp<ViewStyle>;
 };
 
 export function Button({
@@ -25,6 +26,7 @@ export function Button({
   fullWidth = true,
   icon,
   disabled,
+  style,
   ...pressableProps
 }: ButtonProps) {
   const theme = useTheme();
@@ -39,6 +41,9 @@ export function Button({
           ? theme.backgroundElement
           : 'transparent';
 
+  const borderWidth = variant === 'outline' ? 1 : 0;
+  const borderColor = variant === 'outline' ? theme.border : 'transparent';
+
   const textColor =
     variant === 'primary' || variant === 'danger' ? theme.onPrimary : theme.text;
 
@@ -50,8 +55,9 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         size === 'large' ? styles.large : styles.medium,
-        { backgroundColor, opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1 },
+        { backgroundColor, borderWidth, borderColor, opacity: isDisabled ? 0.5 : pressed ? 0.85 : 1 },
         fullWidth && styles.fullWidth,
+        style,
       ]}
       {...pressableProps}>
       {loading ? (
