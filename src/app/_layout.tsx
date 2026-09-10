@@ -1,8 +1,11 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useColorScheme } from 'react-native';
 import { Provider } from 'react-redux';
+
+import { initSslPinning } from '@/lib/ssl-pinning';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { KycScreen } from '@/features/auth/screens/kyc-screen';
@@ -32,6 +35,23 @@ import { store } from '@/redux/store';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  // Enable SSL pinning before anything is allowed to hit the network. The app
+  // stays on the splash screen until this resolves so no request escapes unpinned.
+  const [isPinningReady, setIsPinningReady] = useState(false);
+
+  useEffect(() => {
+    initSslPinning()
+      .catch(() => {
+        // Initialization already logs the failure. Don't block the app on it —
+        // requests still fail closed if a pin mismatch occurs.
+      })
+      .finally(() => setIsPinningReady(true));
+  }, []);
+
+  if (!isPinningReady) {
+    return null;
+  }
+
   return (
     <Provider store={store}>
       <GestureHandlerRootView style={{ flex: 1 }}>

@@ -55,6 +55,15 @@
           "icon": "./assets/images/android-icon-foreground.png",
           "color": "#16274F"
         }
+      ],
+      "expo-dev-client",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "networkInspector": false
+          }
+        }
       ]
     ],
     "experiments": {
