@@ -7,6 +7,7 @@ import QRCode from 'react-native-qrcode-svg';
 import Animated, {
   Easing,
   FadeIn,
+  FadeInDown,
   ZoomIn,
   useAnimatedStyle,
   useSharedValue,
@@ -70,18 +71,18 @@ export function PayScreen() {
 
   return (
     <ScreenContainer scrollable={false}>
-      <View style={styles.header}>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)} style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
         </Pressable>
         <ThemedText type="subtitle">Pay</ThemedText>
         <View style={{ width: 24 }} />
-      </View>
+      </Animated.View>
 
-      <View style={[styles.segmentRow, { backgroundColor: theme.backgroundElement }]}>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)} style={[styles.segmentRow, { backgroundColor: theme.backgroundElement }]}>
         <SegmentButton label="My code" active={tab === 'myCode'} onPress={() => setTab('myCode')} />
         <SegmentButton label="Scan to pay" active={tab === 'scan'} onPress={() => setTab('scan')} />
-      </View>
+      </Animated.View>
 
       {tab === 'myCode' ? (
         <View style={styles.myCodeContainer}>

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FlatList, Pressable, Switch, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -38,17 +39,22 @@ export function PocketsScreen() {
         columnWrapperStyle={{ gap: Spacing.three }}
         ListHeaderComponent={
           <View style={{ gap: Spacing.four, paddingBottom: Spacing.four }}>
-            <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-              <Ionicons name="chevron-back" size={24} color={theme.text} />
-            </Pressable>
+            <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+              <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+                <Ionicons name="chevron-back" size={24} color={theme.text} />
+              </Pressable>
+            </Animated.View>
 
-            <View style={{ gap: Spacing.one }}>
-              <ThemedText type="subtitle">Pockets</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                Set money aside for what matters
-              </ThemedText>
-            </View>
+            <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+              <View style={{ gap: Spacing.one }}>
+                <ThemedText type="subtitle">Pockets</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Set money aside for what matters
+                </ThemedText>
+              </View>
+            </Animated.View>
 
+            <Animated.View entering={FadeInDown.duration(400).delay(140)}>
             <Surface>
               <ListRow
                 leading={
@@ -72,6 +78,7 @@ export function PocketsScreen() {
                 }
               />
             </Surface>
+            </Animated.View>
           </View>
         }
         ItemSeparatorComponent={() => <View style={{ height: Spacing.three }} />}

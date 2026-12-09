@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Linking, Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Collapsible } from '@/components/ui/collapsible';
@@ -36,12 +37,17 @@ export function HelpScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <ThemedText type="subtitle">Help & support</ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <ThemedText type="subtitle">Help & support</ThemedText>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(140)}>
       <View style={{ gap: Spacing.three }}>
         {FAQS.map((faq) => (
           <Collapsible key={faq.question} title={faq.question}>
@@ -49,8 +55,21 @@ export function HelpScreen() {
           </Collapsible>
         ))}
       </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
       <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
+        <ListRow
+          leading={
+            <IconCircle backgroundColor="primaryMuted">
+              <Ionicons name="sparkles-outline" size={20} color={theme.primary} />
+            </IconCircle>
+          }
+          title="Chat with AI Assistant"
+          subtitle="Get instant help from our AI"
+          trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
+          onPress={() => router.push('/support-chat' as never)}
+        />
         <ListRow
           leading={
             <IconCircle backgroundColor="primaryMuted">
@@ -72,6 +91,7 @@ export function HelpScreen() {
           onPress={() => Linking.openURL('tel:+18005550199')}
         />
       </Surface>
+      </Animated.View>
     </ScreenContainer>
   );
 }

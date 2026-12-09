@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -38,19 +39,25 @@ export function TopUpAmountScreen({ sourceId }: { sourceId: string }) {
 
   return (
     <ScreenContainer scrollable={false}>
-      <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-        How much do you want to add?
-      </ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+          How much do you want to add?
+        </ThemedText>
+      </Animated.View>
 
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ThemedText type="title" style={{ fontSize: 52, lineHeight: 58 }}>
           ${digits}
         </ThemedText>
-      </View>
+      </Animated.View>
 
-      <AmountKeypad onKeyPress={handleKeyPress} />
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
+        <AmountKeypad onKeyPress={handleKeyPress} />
+      </Animated.View>
 
-      <Button label="Continue" onPress={handleContinue} disabled={!canContinue} />
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
+        <Button label="Continue" onPress={handleContinue} disabled={!canContinue} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

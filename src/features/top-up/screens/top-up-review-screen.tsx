@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -55,14 +56,17 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
 
   return (
     <ScreenContainer>
-      <ThemedText type="subtitle">Review top up</ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <ThemedText type="subtitle">Review top up</ThemedText>
+      </Animated.View>
 
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <ThemedText type="title" style={{ fontSize: 34, lineHeight: 40 }}>
           {formatMoney(amount)}
         </ThemedText>
-      </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
       <Surface style={{ gap: Spacing.three }}>
         <DetailRow label="From" value={sourceLabel} />
         <Divider />
@@ -70,6 +74,7 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
         <Divider />
         <DetailRow label="Fee" value="Free" />
       </Surface>
+      </Animated.View>
 
       {error ? (
         <ThemedText type="small" themeColor="danger">
@@ -77,7 +82,9 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
         </ThemedText>
       ) : null}
 
-      <Button label="Confirm" onPress={handleConfirm} loading={isSubmitting} disabled={isSubmitting} />
+      <Animated.View entering={FadeInDown.duration(400).delay(260)}>
+        <Button label="Confirm" onPress={handleConfirm} loading={isSubmitting} disabled={isSubmitting} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

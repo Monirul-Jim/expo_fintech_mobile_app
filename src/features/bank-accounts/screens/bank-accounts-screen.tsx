@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -30,10 +31,14 @@ export function BankAccountsScreen() {
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <View style={{ gap: Spacing.four, paddingBottom: Spacing.four }}>
-            <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-              <Ionicons name="chevron-back" size={24} color={theme.text} />
-            </Pressable>
-            <ThemedText type="subtitle">Linked banks</ThemedText>
+            <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+              <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+                <Ionicons name="chevron-back" size={24} color={theme.text} />
+              </Pressable>
+            </Animated.View>
+            <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+              <ThemedText type="subtitle">Linked banks</ThemedText>
+            </Animated.View>
           </View>
         }
         ListEmptyComponent={

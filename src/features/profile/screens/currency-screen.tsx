@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { ListRow } from '@/components/ui/list-row';
@@ -40,12 +41,17 @@ export function CurrencyScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <ThemedText type="subtitle">Currency & region</ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <ThemedText type="subtitle">Currency & region</ThemedText>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(140)}>
       <View style={{ gap: Spacing.two }}>
         <ThemedText type="smallBold">Display currency</ThemedText>
         <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
@@ -76,7 +82,9 @@ export function CurrencyScreen() {
           ))}
         </Surface>
       </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
       <View style={{ gap: Spacing.two }}>
         <ThemedText type="smallBold">Currency converter</ThemedText>
         <Surface style={{ gap: Spacing.three }}>
@@ -103,6 +111,7 @@ export function CurrencyScreen() {
           </View>
         </Surface>
       </View>
+      </Animated.View>
     </ScreenContainer>
   );
 }

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -77,6 +78,18 @@ export function ProfileScreen() {
         title: 'Currency & region',
         onPress: () => router.push('/currency'),
       },
+      {
+        key: 'statement',
+        icon: 'document-text-outline',
+        title: 'Download statement',
+        onPress: () => router.push('/statement' as never),
+      },
+      {
+        key: 'split',
+        icon: 'people-outline',
+        title: 'Split a bill',
+        onPress: () => router.push('/split-bill' as never),
+      },
     ],
     [
       {
@@ -100,16 +113,17 @@ export function ProfileScreen() {
 
   return (
     <ScreenContainer>
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <ProfileAvatarPicker />
         <ThemedText type="subtitle">{user?.fullName ?? 'NexaPay Member'}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {user?.email ?? 'member@nexapay.app'}
         </ThemedText>
-      </View>
+      </Animated.View>
 
       {menuGroups.map((group, index) => (
-        <Surface key={index} style={{ gap: 0 }}>
+        <Animated.View key={index} entering={FadeInDown.duration(400).delay(100 + index * 80)}>
+        <Surface style={{ gap: 0 }}>
           {group.map((item) => (
             <ListRow
               key={item.key}
@@ -128,6 +142,7 @@ export function ProfileScreen() {
             />
           ))}
         </Surface>
+        </Animated.View>
       ))}
     </ScreenContainer>
   );

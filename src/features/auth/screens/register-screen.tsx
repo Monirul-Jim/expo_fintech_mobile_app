@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -45,8 +46,6 @@ export function RegisterScreen() {
         router.replace('/login');
         return;
       }
-      // The auth-state listener signs the user in; the root layout shows the
-      // KYC gate automatically for a signed-in user who hasn't completed it yet.
     } catch (error) {
       setFormError(getAuthErrorMessage(error as Error));
     }
@@ -54,11 +53,15 @@ export function RegisterScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      {/* Back button */}
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <View style={{ gap: Spacing.two }}>
+      {/* Header */}
+      <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ gap: Spacing.two }}>
         <IconCircle size={56} backgroundColor="primaryMuted">
           <Ionicons name="person-add-outline" size={24} color={theme.primary} />
         </IconCircle>
@@ -68,9 +71,10 @@ export function RegisterScreen() {
         <ThemedText type="default" themeColor="textSecondary">
           Open a NexaPay wallet in minutes
         </ThemedText>
-      </View>
+      </Animated.View>
 
-      <View style={{ gap: Spacing.three }}>
+      {/* Form */}
+      <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ gap: Spacing.three }}>
         <Controller
           control={control}
           name="fullName"
@@ -117,7 +121,7 @@ export function RegisterScreen() {
               error={errors.password?.message}
               helperText={errors.password ? undefined : 'At least 8 characters'}
               rightAccessory={
-                <Pressable onPress={() => setShowPassword((current) => !current)} hitSlop={8}>
+                <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={8}>
                   <Ionicons
                     name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                     size={20}
@@ -144,28 +148,34 @@ export function RegisterScreen() {
             />
           )}
         />
-      </View>
+      </Animated.View>
 
+      {/* Error */}
       {formError ? (
-        <ThemedText type="small" themeColor="danger">
-          {formError}
-        </ThemedText>
+        <Animated.View entering={FadeInDown.duration(300)}>
+          <ThemedText type="small" themeColor="danger">{formError}</ThemedText>
+        </Animated.View>
       ) : null}
 
-      <Button label="Create account" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      {/* Submit */}
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
+        <Button label="Create account" onPress={() => handleSubmit(onSubmit)()} loading={isSubmitting} />
+      </Animated.View>
 
-      <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-        By continuing you agree to NexaPay&apos;s Terms & Privacy Policy
-      </ThemedText>
+      {/* Terms */}
+      <Animated.View entering={FadeInDown.duration(400).delay(300)}>
+        <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+          By continuing you agree to NexaPay&apos;s Terms & Privacy Policy
+        </ThemedText>
+      </Animated.View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: Spacing.one }}>
-        <ThemedText type="small" themeColor="textSecondary">
-          Already have an account?
-        </ThemedText>
-        <ThemedText type="linkPrimary" onPress={() => router.push('/login')}>
-          Log in
-        </ThemedText>
-      </View>
+      {/* Log in link */}
+      <Animated.View
+        entering={FadeInDown.duration(400).delay(360)}
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.one }}>
+        <ThemedText type="small" themeColor="textSecondary">Already have an account?</ThemedText>
+        <ThemedText type="linkPrimary" onPress={() => router.push('/login')}>Log in</ThemedText>
+      </Animated.View>
     </ScreenContainer>
   );
 }

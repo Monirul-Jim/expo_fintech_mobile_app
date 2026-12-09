@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -53,22 +54,27 @@ export function ViewDocumentsScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <View style={{ gap: Spacing.two }}>
-        <IconCircle size={56} backgroundColor="primaryMuted">
-          <Ionicons name="document-lock-outline" size={24} color={theme.primary} />
-        </IconCircle>
-        <ThemedText type="title" style={{ fontSize: 28, lineHeight: 34 }}>
-          My verification documents
-        </ThemedText>
-        <ThemedText type="default" themeColor="textSecondary">
-          These are private. Confirm your password to view them.
-        </ThemedText>
-      </View>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <View style={{ gap: Spacing.two }}>
+          <IconCircle size={56} backgroundColor="primaryMuted">
+            <Ionicons name="document-lock-outline" size={24} color={theme.primary} />
+          </IconCircle>
+          <ThemedText type="title" style={{ fontSize: 28, lineHeight: 34 }}>
+            My verification documents
+          </ThemedText>
+          <ThemedText type="default" themeColor="textSecondary">
+            These are private. Confirm your password to view them.
+          </ThemedText>
+        </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
       {stage !== 'unlocked' ? (
         <View style={{ gap: Spacing.three }}>
           <TextField
@@ -98,6 +104,7 @@ export function ViewDocumentsScreen() {
       ) : (
         documents && <DocumentGallery documents={documents} />
       )}
+      </Animated.View>
     </ScreenContainer>
   );
 }

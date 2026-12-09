@@ -51,12 +51,8 @@ To learn more about developing your project with Expo, look at the following res
 ## Join the community
 
 Join our community of developers creating universal apps.
-EXPO_PUBLIC_SUPABASE_URL=https://yzkmaldzbcjafmjbcwxs.supabase.co
-EXPO_PUBLIC_SUPABASE_KEY=sb_publishable_cMIWueRDeb3_20ptU0PUrg_NiEetAzI
 
--------------
-cd "D:\Edumate\NexaPay"
-bash scripts/compute-ssl-pins.sh yzkmaldzbcjafmjbcwxs.supabase.co
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
+
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.

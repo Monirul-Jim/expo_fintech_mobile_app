@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -125,9 +126,11 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
 
   return (
     <ScreenContainer>
-      <ThemedText type="subtitle">Review transfer</ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <ThemedText type="subtitle">Review transfer</ThemedText>
+      </Animated.View>
 
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <Avatar name={recipient.fullName} size={64} />
         <ThemedText type="title" style={{ fontSize: 34, lineHeight: 40 }}>
           {formatMoney(amount)}
@@ -137,8 +140,9 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
           {recipient.handle ? ` (${recipient.handle})` : ''}
           {recipient.bankName ? ` · ${recipient.bankName}` : ''}
         </ThemedText>
-      </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
       <Surface style={{ gap: Spacing.three }}>
         <DetailRow label="Recipient" value={recipient.fullName} />
         <Divider />
@@ -155,13 +159,16 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
           </>
         ) : null}
       </Surface>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
       <TextField
         label="Note (optional)"
         placeholder="What's this for?"
         value={note}
         onChangeText={setNote}
       />
+      </Animated.View>
 
       <Surface>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>

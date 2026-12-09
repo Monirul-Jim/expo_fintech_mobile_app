@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -116,17 +117,22 @@ export function LinkBankScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <View style={{ gap: Spacing.one }}>
-        <ThemedText type="subtitle">Link a bank account</ThemedText>
-        <ThemedText type="default" themeColor="textSecondary">
-          Enter your account details to connect it to NexaPay
-        </ThemedText>
-      </View>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <View style={{ gap: Spacing.one }}>
+          <ThemedText type="subtitle">Link a bank account</ThemedText>
+          <ThemedText type="default" themeColor="textSecondary">
+            Enter your account details to connect it to NexaPay
+          </ThemedText>
+        </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(140)}>
       <View style={{ gap: Spacing.three }}>
         <Controller
           control={control}
@@ -174,14 +180,16 @@ export function LinkBankScreen() {
           )}
         />
       </View>
+      </Animated.View>
 
-      {formError ? (
-        <ThemedText type="small" themeColor="danger">
-          {formError}
-        </ThemedText>
-      ) : null}
-
-      <Button label="Save and link account" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      <Animated.View entering={FadeInDown.duration(400).delay(260)}>
+        {formError ? (
+          <ThemedText type="small" themeColor="danger">
+            {formError}
+          </ThemedText>
+        ) : null}
+        <Button label="Save and link account" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

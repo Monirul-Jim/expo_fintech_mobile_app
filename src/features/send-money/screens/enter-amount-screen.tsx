@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -52,7 +53,7 @@ export function EnterAmountScreen({ recipient }: { recipient: Recipient }) {
 
   return (
     <ScreenContainer scrollable={false}>
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <Avatar name={recipient.fullName} size={56} />
         <ThemedText type="small" themeColor="textSecondary">
           Sending to
@@ -61,7 +62,7 @@ export function EnterAmountScreen({ recipient }: { recipient: Recipient }) {
         <ThemedText type="small" themeColor="textSecondary">
           {[recipient.handle, recipient.bankName].filter(Boolean).join(' · ')}
         </ThemedText>
-      </View>
+      </Animated.View>
 
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.one }}>
         <ThemedText type="title" style={{ fontSize: 52, lineHeight: 58 }}>

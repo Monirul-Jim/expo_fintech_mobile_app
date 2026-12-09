@@ -78,3 +78,20 @@ export async function signOutUser() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }
+
+export async function sendEmailOtp(email: string) {
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false },
+  });
+  if (error) throw error;
+}
+
+export async function verifyEmailOtp(email: string, token: string) {
+  const { error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: 'email',
+  });
+  if (error) throw error;
+}

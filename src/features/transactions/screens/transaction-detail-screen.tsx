@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, Share, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -28,31 +29,43 @@ export function TransactionDetailScreen({ transaction }: { transaction: Transact
   const theme = useTheme();
 
   const handleShareReceipt = () => {
-    const receipt = [
-      'NexaPay Receipt',
-      `To: ${transaction.title}`,
-      `Amount: ${formatMoney(transaction.amount)}`,
-      `Status: ${transaction.status}`,
-      `Date: ${formatDayLabel(transaction.occurredAt)} at ${formatTime(transaction.occurredAt)}`,
-      `Transaction ID: ${transaction.id}`,
-    ].join('\n');
-    Share.share({ message: receipt, title: 'NexaPay Receipt' });
+    const lines = [
+      '━━━━━━━━━━━━━━━━━━━━━━',
+      '       NexaPay Receipt       ',
+      '━━━━━━━━━━━━━━━━━━━━━━',
+      `📋 ${transaction.title}`,
+      `💰 Amount: ${formatSignedMoney(transaction.amount)}`,
+      `📅 Date: ${formatDayLabel(transaction.occurredAt)}`,
+      `🕐 Time: ${formatTime(transaction.occurredAt)}`,
+      `🏷️  Category: ${transaction.category}`,
+      `✅ Status: ${transaction.status}`,
+      `🔑 ID: ${transaction.id}`,
+      '━━━━━━━━━━━━━━━━━━━━━━',
+      'Powered by NexaPay',
+    ];
+    Share.share({ message: lines.join('\n'), title: 'NexaPay Receipt' });
   };
+
+  const canSplitBill =
+    transaction.direction === 'DEBIT' && transaction.status === 'COMPLETED';
 
   return (
     <ScreenContainer edges={['left', 'right']}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={ZoomIn.duration(400).delay(60)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <CategoryIcon category={transaction.category} />
         <ThemedText type="title" style={{ fontSize: 34, lineHeight: 40 }}>
           {formatSignedMoney(transaction.amount)}
         </ThemedText>
         <Pill label={transaction.status} tone={STATUS_TONE[transaction.status]} />
-      </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
       <Surface style={{ gap: Spacing.three }}>
         <DetailRow label="To" value={transaction.title} />
         {transaction.subtitle ? <DetailRow label="Description" value={transaction.subtitle} /> : null}
@@ -63,8 +76,26 @@ export function TransactionDetailScreen({ transaction }: { transaction: Transact
         <DetailRow label="Amount" value={formatMoney(transaction.amount)} />
         <DetailRow label="Transaction ID" value={transaction.id} />
       </Surface>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
       <Button label="Share receipt" variant="secondary" onPress={handleShareReceipt} />
+      {canSplitBill ? (
+        <Button
+          label="Split this bill"
+          variant="ghost"
+          onPress={() =>
+            router.push({
+              pathname: '/split-bill' as never,
+              params: {
+                prefillAmount: String(Math.abs(transaction.amount.amountInCents)),
+                prefillDescription: transaction.title,
+              },
+            })
+          }
+        />
+      ) : null}
+      </Animated.View>
     </ScreenContainer>
   );
 }

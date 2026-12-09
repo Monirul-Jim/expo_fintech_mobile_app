@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -128,16 +129,16 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
 
   return (
     <ScreenContainer>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
         </Pressable>
         <Pressable onPress={handleDelete} hitSlop={12} disabled={isDeleting}>
           <Ionicons name="trash-outline" size={22} color={theme.danger} />
         </Pressable>
-      </View>
+      </Animated.View>
 
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={ZoomIn.duration(400).delay(60)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <IconCircle size={64} backgroundColor="primaryMuted">
           <Ionicons name={pocket.icon as keyof typeof Ionicons.glyphMap} size={28} color={theme.primary} />
         </IconCircle>
@@ -150,9 +151,10 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
             of {formatMoney(money(pocket.targetCents))} goal
           </ThemedText>
         ) : null}
-      </View>
+      </Animated.View>
 
       {progress !== undefined ? (
+        <Animated.View entering={FadeInDown.duration(400).delay(160)}>
         <Surface>
           <View style={{ height: 10, borderRadius: Radius.pill, backgroundColor: theme.backgroundElement, overflow: 'hidden' }}>
             <View
@@ -165,9 +167,12 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
             />
           </View>
         </Surface>
+        </Animated.View>
       ) : null}
 
-      <Button label="Add money" onPress={() => setIsAdding(true)} />
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
+        <Button label="Add money" onPress={() => setIsAdding(true)} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

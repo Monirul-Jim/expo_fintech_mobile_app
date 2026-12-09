@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -11,10 +12,10 @@ import { Divider } from '@/components/ui/divider';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { loginSchema, type LoginFormValues } from '@/features/auth/validation/schemas';
 import { useTheme } from '@/hooks/use-theme';
-import { getAuthErrorMessage, signInWithEmail } from '@/services/auth-service';
+import { getAuthErrorMessage, sendEmailOtp, signInWithEmail } from '@/services/auth-service';
 import { showComingSoon } from '@/utils/alerts';
 
 export function LoginScreen() {
@@ -22,6 +23,8 @@ export function LoginScreen() {
   const theme = useTheme();
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [otpEmail, setOtpEmail] = useState('');
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
 
   const {
     control,
@@ -32,11 +35,29 @@ export function LoginScreen() {
     defaultValues: { email: '', password: '' },
   });
 
+  const handleOtpLogin = async () => {
+    const email = otpEmail.trim();
+    if (!email) {
+      setFormError('Enter your email above first, then tap Email OTP.');
+      return;
+    }
+    setIsSendingOtp(true);
+    setFormError(null);
+    try {
+      await sendEmailOtp(email);
+      router.push({ pathname: '/(auth)/verify-otp' as never, params: { email } });
+    } catch (error) {
+      setFormError(getAuthErrorMessage(error as Error));
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
+
   const onSubmit = async (values: LoginFormValues) => {
+    setOtpEmail(values.email);
     setFormError(null);
     try {
       await signInWithEmail(values.email, values.password);
-      // The auth-state listener updates the store; the root layout swaps to the app stack.
       router.replace('/(app)');
     } catch (error) {
       setFormError(getAuthErrorMessage(error as Error));
@@ -45,11 +66,15 @@ export function LoginScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      {/* Back button */}
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <View style={{ gap: Spacing.two }}>
+      {/* Header */}
+      <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ gap: Spacing.two }}>
         <IconCircle size={56} backgroundColor="primaryMuted">
           <Ionicons name="lock-closed-outline" size={24} color={theme.primary} />
         </IconCircle>
@@ -59,9 +84,10 @@ export function LoginScreen() {
         <ThemedText type="default" themeColor="textSecondary">
           Log in to continue to NexaPay
         </ThemedText>
-      </View>
+      </Animated.View>
 
-      <View style={{ gap: Spacing.three }}>
+      {/* Form */}
+      <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ gap: Spacing.three }}>
         <Controller
           control={control}
           name="email"
@@ -72,7 +98,7 @@ export function LoginScreen() {
               autoCapitalize="none"
               keyboardType="email-address"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => { onChange(text); setOtpEmail(text); }}
               onBlur={onBlur}
               error={errors.email?.message}
             />
@@ -93,7 +119,7 @@ export function LoginScreen() {
                 onBlur={onBlur}
                 error={errors.password?.message}
                 rightAccessory={
-                  <Pressable onPress={() => setShowPassword((current) => !current)} hitSlop={8}>
+                  <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={8}>
                     <Ionicons
                       name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                       size={20}
@@ -111,37 +137,62 @@ export function LoginScreen() {
             Forgot password?
           </ThemedText>
         </View>
-      </View>
+      </Animated.View>
 
+      {/* Error */}
       {formError ? (
-        <ThemedText type="small" themeColor="danger">
-          {formError}
-        </ThemedText>
+        <Animated.View entering={FadeInDown.duration(300)}>
+          <ThemedText type="small" themeColor="danger">{formError}</ThemedText>
+        </Animated.View>
       ) : null}
 
-      <Button label="Log in" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      {/* Primary button */}
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
+        <Button label="Log in" onPress={() => handleSubmit(onSubmit)()} loading={isSubmitting} />
+      </Animated.View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+      {/* Divider */}
+      <Animated.View
+        entering={FadeInDown.duration(400).delay(300)}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
         <Divider style={{ flex: 1 }} />
-        <ThemedText type="small" themeColor="textSecondary">
-          or continue with
-        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">or continue with</ThemedText>
         <Divider style={{ flex: 1 }} />
-      </View>
+      </Animated.View>
 
-      <View style={{ flexDirection: 'row', gap: Spacing.three }}>
+      {/* Social buttons */}
+      <Animated.View
+        entering={FadeInDown.duration(400).delay(360)}
+        style={{ flexDirection: 'row', gap: Spacing.three }}>
         <SocialButton icon="logo-google" label="Google" />
         <SocialButton icon="logo-apple" label="Apple" />
-      </View>
+        <Pressable
+          onPress={handleOtpLogin}
+          disabled={isSendingOtp}
+          style={({ pressed }) => ({
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: Spacing.two,
+            paddingVertical: Spacing.three,
+            borderRadius: Radius.large,
+            borderWidth: 1,
+            borderColor: theme.border,
+            opacity: pressed || isSendingOtp ? 0.6 : 1,
+          })}>
+          <Ionicons name="mail-outline" size={18} color={theme.text} />
+          <ThemedText type="small">{isSendingOtp ? '…' : 'OTP'}</ThemedText>
+        </Pressable>
+      </Animated.View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: Spacing.one }}>
-        <ThemedText type="small" themeColor="textSecondary">
-          Don&apos;t have an account?
-        </ThemedText>
-        <ThemedText type="linkPrimary" onPress={() => router.push('/register')}>
-          Sign up
-        </ThemedText>
-      </View>
+      {/* Sign up link */}
+      <Animated.View
+        entering={FadeInDown.duration(400).delay(420)}
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.one }}>
+        <ThemedText type="small" themeColor="textSecondary">Don&apos;t have an account?</ThemedText>
+        <ThemedText type="linkPrimary" onPress={() => router.push('/register')}>Sign up</ThemedText>
+      </Animated.View>
     </ScreenContainer>
   );
 }
@@ -159,7 +210,7 @@ function SocialButton({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; l
         justifyContent: 'center',
         gap: Spacing.two,
         paddingVertical: Spacing.three,
-        borderRadius: 14,
+        borderRadius: Radius.large,
         borderWidth: 1,
         borderColor: theme.border,
         opacity: pressed ? 0.6 : 1,

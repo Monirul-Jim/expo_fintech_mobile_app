@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -96,11 +97,13 @@ export function ReportCardScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <IconCircle size={64} backgroundColor="dangerMuted">
           <Ionicons name="warning-outline" size={28} color={theme.danger} />
         </IconCircle>
@@ -110,8 +113,9 @@ export function ReportCardScreen() {
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
           •••• {card.last4} will be blocked immediately
         </ThemedText>
-      </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(140)}>
       <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
         <ListRow
           leading={
@@ -132,20 +136,22 @@ export function ReportCardScreen() {
           subtitle="You can undo this from the same screen"
         />
       </Surface>
+      </Animated.View>
 
-      {error ? (
-        <ThemedText type="small" themeColor="danger">
-          {error}
-        </ThemedText>
-      ) : null}
-
-      <Button
-        label="Freeze & report card"
-        variant="danger"
-        onPress={handleReport}
-        loading={isSubmitting}
-        disabled={isSubmitting}
-      />
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
+        {error ? (
+          <ThemedText type="small" themeColor="danger">
+            {error}
+          </ThemedText>
+        ) : null}
+        <Button
+          label="Freeze & report card"
+          variant="danger"
+          onPress={handleReport}
+          loading={isSubmitting}
+          disabled={isSubmitting}
+        />
+      </Animated.View>
     </ScreenContainer>
   );
 }

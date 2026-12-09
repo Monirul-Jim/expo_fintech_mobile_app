@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -124,7 +125,10 @@ export function SelectRecipientScreen() {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={{ gap: Spacing.four, paddingBottom: Spacing.three }}>
-            <ThemedText type="subtitle">Send money</ThemedText>
+            <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+              <ThemedText type="subtitle">Send money</ThemedText>
+            </Animated.View>
+            <Animated.View entering={FadeInDown.duration(400).delay(60)}>
             <TextField
               placeholder="Enter recipient's account number"
               value={query}
@@ -141,6 +145,7 @@ export function SelectRecipientScreen() {
                 Saved
               </ThemedText>
             ) : null}
+            </Animated.View>
           </View>
         }
         ListEmptyComponent={

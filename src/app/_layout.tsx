@@ -22,6 +22,7 @@ import { useScheduledTransfersBootstrap } from '@/hooks/use-scheduled-transfers-
 import { useSecurityBootstrap } from '@/hooks/use-security-bootstrap';
 import { useTransactionsBootstrap } from '@/hooks/use-transactions-bootstrap';
 import { useWalletBootstrap } from '@/hooks/use-wallet-bootstrap';
+import { useDeepLinkPayment } from '@/hooks/use-deep-link-payment';
 import { useWalletRealtime } from '@/hooks/use-wallet-realtime';
 import {
   selectCurrentUser,
@@ -80,6 +81,7 @@ function RootNavigator() {
   useWalletRealtime();
   useNotificationsRealtime();
   useActivityRealtime();
+  useDeepLinkPayment();
 
   const needsOnboarding = !!user && !isOnboarded;
   const isLocked = !!user && isOnboarded && isPreferenceLoaded && biometricEnabled && !isAppUnlocked;
@@ -114,6 +116,9 @@ function RootNavigator() {
             <Stack.Screen name="pockets" />
             <Stack.Screen name="scheduled-transfers" />
             <Stack.Screen name="budgets" />
+            <Stack.Screen name="statement" />
+            <Stack.Screen name="split-bill" />
+            <Stack.Screen name="support-chat" />
           </Stack.Protected>
 
           <Stack.Protected guard={!user}>

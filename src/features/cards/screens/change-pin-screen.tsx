@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -96,11 +97,13 @@ export function ChangePinScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <IconCircle size={64} backgroundColor="primaryMuted">
           <Ionicons name="lock-closed-outline" size={28} color={theme.primary} />
         </IconCircle>
@@ -110,8 +113,9 @@ export function ChangePinScreen() {
             ? 'Enter your current PIN, then choose a new one'
             : "Choose a 4-digit PIN you'll remember"}
         </ThemedText>
-      </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(140)}>
       <View style={{ gap: Spacing.three }}>
         {requireCurrentPin ? (
           <Controller
@@ -171,18 +175,22 @@ export function ChangePinScreen() {
         />
       </View>
 
-      {formError ? (
-        <ThemedText type="small" themeColor="danger">
-          {formError}
-        </ThemedText>
-      ) : null}
+      </View>
+      </Animated.View>
 
-      <Button
-        label="Update PIN"
-        onPress={handleSubmit(onSubmit)}
-        loading={isSubmitting || isChecking}
-        disabled={isChecking}
-      />
+      <Animated.View entering={FadeInDown.duration(400).delay(260)}>
+        {formError ? (
+          <ThemedText type="small" themeColor="danger">
+            {formError}
+          </ThemedText>
+        ) : null}
+        <Button
+          label="Update PIN"
+          onPress={handleSubmit(onSubmit)}
+          loading={isSubmitting || isChecking}
+          disabled={isChecking}
+        />
+      </Animated.View>
     </ScreenContainer>
   );
 }

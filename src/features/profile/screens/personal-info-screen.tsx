@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -65,13 +66,18 @@ export function PersonalInfoScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <ThemedText type="subtitle">Personal information</ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <ThemedText type="subtitle">Personal information</ThemedText>
+      </Animated.View>
 
       {wallet.accountNumber ? (
+        <Animated.View entering={FadeInDown.duration(400).delay(120)}>
         <Surface style={{ gap: Spacing.one }}>
           <ThemedText type="small" themeColor="textSecondary">
             Your NexaPay account number
@@ -91,9 +97,10 @@ export function PersonalInfoScreen() {
             Share this so others can send you money
           </ThemedText>
         </Surface>
+        </Animated.View>
       ) : null}
 
-      <View style={{ gap: Spacing.three }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(180)} style={{ gap: Spacing.three }}>
         <Controller
           control={control}
           name="fullName"
@@ -147,7 +154,7 @@ export function PersonalInfoScreen() {
             />
           )}
         />
-      </View>
+      </Animated.View>
 
       {formError ? (
         <ThemedText type="small" themeColor="danger">
@@ -159,7 +166,9 @@ export function PersonalInfoScreen() {
         </ThemedText>
       ) : null}
 
-      <Button label="Save changes" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      <Animated.View entering={FadeInDown.duration(400).delay(280)}>
+        <Button label="Save changes" onPress={() => handleSubmit(onSubmit)()} loading={isSubmitting} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

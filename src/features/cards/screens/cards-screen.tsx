@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Switch } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -50,10 +51,15 @@ export function CardsScreen() {
 
   return (
     <ScreenContainer>
-      <ThemedText type="subtitle">Cards</ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <ThemedText type="subtitle">Cards</ThemedText>
+      </Animated.View>
 
-      <VirtualCardVisual card={card} revealed={revealed} />
+      <Animated.View entering={FadeInDown.duration(400).delay(80)}>
+        <VirtualCardVisual card={card} revealed={revealed} />
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
       <Surface style={{ gap: 0 }}>
         <ListRow
           leading={
@@ -87,7 +93,9 @@ export function CardsScreen() {
           onPress={() => router.push('/add-to-wallet')}
         />
       </Surface>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(260)}>
       <Surface style={{ gap: 0 }}>
         <CardSettingRow
           icon="lock-closed-outline"
@@ -111,6 +119,7 @@ export function CardsScreen() {
           onPress={() => router.push('/report-card')}
         />
       </Surface>
+      </Animated.View>
     </ScreenContainer>
   );
 }

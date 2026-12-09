@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -37,13 +38,13 @@ export function SelectPayerScreen() {
 
   return (
     <ScreenContainer scrollable={false}>
-      <View style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.four, gap: Spacing.four }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.four, gap: Spacing.four }}>
         <ThemedText type="subtitle">Request money</ThemedText>
         <View style={{ flexDirection: 'row', borderRadius: Radius.medium, padding: 4, backgroundColor: theme.backgroundElement }}>
           <SegmentButton label="New request" active={tab === 'new'} onPress={() => setTab('new')} />
           <SegmentButton label="Requests" active={tab === 'requests'} onPress={() => setTab('requests')} />
         </View>
-      </View>
+      </Animated.View>
 
       {tab === 'new' ? (
         <NewRequestTab onSelect={(payer) => router.push({

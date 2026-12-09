@@ -160,15 +160,16 @@ export function KycScreen() {
 
   return (
     <ScreenContainer>
-      <View style={{ gap: Spacing.one }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ gap: Spacing.one }}>
         <ThemedText type="title" style={{ fontSize: 32, lineHeight: 38 }}>
           Verify your identity
         </ThemedText>
         <ThemedText type="default" themeColor="textSecondary">
           A few quick steps to finish setting up your wallet
         </ThemedText>
-      </View>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(100)}>
       <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
         {INTRO_STEPS.map((item) => (
           <View
@@ -191,8 +192,11 @@ export function KycScreen() {
           </View>
         ))}
       </Surface>
+      </Animated.View>
 
-      <Button label="Start verification" onPress={() => setStage('document')} />
+      <Animated.View entering={FadeInDown.duration(400).delay(260)}>
+        <Button label="Start verification" onPress={() => setStage('document')} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

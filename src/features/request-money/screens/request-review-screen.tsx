@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -56,9 +57,11 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
 
   return (
     <ScreenContainer>
-      <ThemedText type="subtitle">Review request</ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <ThemedText type="subtitle">Review request</ThemedText>
+      </Animated.View>
 
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <Avatar name={payer.fullName} size={64} />
         <ThemedText type="title" style={{ fontSize: 34, lineHeight: 40 }}>
           {formatMoney(amount)}
@@ -68,22 +71,25 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
           {payer.handle ? ` (${payer.handle})` : ''}
           {payer.bankName ? ` · ${payer.bankName}` : ''}
         </ThemedText>
-      </View>
+      </Animated.View>
 
-      <TextField
-        label="Note (optional)"
-        placeholder="What's this for?"
-        value={note}
-        onChangeText={setNote}
-      />
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
+        <TextField
+          label="Note (optional)"
+          placeholder="What's this for?"
+          value={note}
+          onChangeText={setNote}
+        />
+      </Animated.View>
 
-      {error ? (
-        <ThemedText type="small" themeColor="danger">
-          {error}
-        </ThemedText>
-      ) : null}
-
-      <Button label="Send request" onPress={handleSend} loading={isSubmitting} disabled={isSubmitting} />
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
+        {error ? (
+          <ThemedText type="small" themeColor="danger">
+            {error}
+          </ThemedText>
+        ) : null}
+        <Button label="Send request" onPress={handleSend} loading={isSubmitting} disabled={isSubmitting} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

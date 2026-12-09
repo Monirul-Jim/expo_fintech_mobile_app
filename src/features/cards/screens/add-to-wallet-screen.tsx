@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -55,28 +56,36 @@ export function AddToWalletScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <ThemedText type="subtitle">Add to {WALLET_LABEL}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        Tap and pay with your phone using {WALLET_LABEL}
-      </ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <ThemedText type="subtitle">Add to {WALLET_LABEL}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          Tap and pay with your phone using {WALLET_LABEL}
+        </ThemedText>
+      </Animated.View>
 
-      <VirtualCardVisual card={card} />
+      <Animated.View entering={FadeInDown.duration(400).delay(140)}>
+        <VirtualCardVisual card={card} />
+      </Animated.View>
 
-      <View style={{ alignItems: 'center', paddingVertical: Spacing.four }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(220)} style={{ alignItems: 'center', paddingVertical: Spacing.four }}>
         <Ionicons name="phone-portrait-outline" size={40} color={theme.textSecondary} />
-      </View>
+      </Animated.View>
 
-      <Button
-        label={`Add to ${WALLET_LABEL}`}
-        onPress={handleAdd}
-        loading={stage === 'connecting'}
-        disabled={stage === 'connecting'}
-        icon={<Ionicons name={WALLET_ICON} size={18} color={theme.onPrimary} />}
-      />
+      <Animated.View entering={FadeInDown.duration(400).delay(300)}>
+        <Button
+          label={`Add to ${WALLET_LABEL}`}
+          onPress={handleAdd}
+          loading={stage === 'connecting'}
+          disabled={stage === 'connecting'}
+          icon={<Ionicons name={WALLET_ICON} size={18} color={theme.onPrimary} />}
+        />
+      </Animated.View>
     </ScreenContainer>
   );
 }

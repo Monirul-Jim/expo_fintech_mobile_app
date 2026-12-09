@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { BarChart } from 'react-native-gifted-charts';
 
 import { ThemedText } from '@/components/themed-text';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -21,6 +23,7 @@ import { formatMoney, money } from '@/types/money';
 export function InsightsScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const { width: screenWidth } = useWindowDimensions();
   const budgets = useAppSelector(selectBudgets);
   const transactions = useAppSelector(selectAllTransactions);
   const breakdown = useMemo(() => computeCategoryBreakdown(transactions), [transactions]);
@@ -36,14 +39,21 @@ export function InsightsScreen() {
   });
   const nearLimit = budgetProgress.filter((item) => item.ratio >= 0.9);
 
+  const barData = breakdown.slice(0, 5).map((item) => ({
+    value: item.totalCents / 100,
+    label: CATEGORY_LABELS[item.category].substring(0, 6),
+    frontColor: theme.primary,
+    topLabelComponent: () => null,
+  }));
+
   return (
     <ScreenContainer>
-      <ThemedText type="subtitle">Insights</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        This month
-      </ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <ThemedText type="subtitle">Insights</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">This month</ThemedText>
+      </Animated.View>
 
-      <View style={{ flexDirection: 'row', gap: Spacing.three }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ flexDirection: 'row', gap: Spacing.three }}>
         <Surface style={{ flex: 1, gap: Spacing.one }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
             <IconCircle backgroundColor="successMuted" size={36}>
@@ -71,7 +81,7 @@ export function InsightsScreen() {
             {formatMoney(money(expenseCents))}
           </ThemedText>
         </Surface>
-      </View>
+      </Animated.View>
 
       {nearLimit.length > 0 ? (
         <Surface style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, backgroundColor: theme.warningMuted, borderColor: theme.warningMuted }}>
@@ -82,7 +92,7 @@ export function InsightsScreen() {
         </Surface>
       ) : null}
 
-      <View style={{ gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ gap: Spacing.two }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <ThemedText type="smallBold">Budgets</ThemedText>
           <ThemedText type="linkPrimary" onPress={() => router.push('/budgets')}>
@@ -114,16 +124,39 @@ export function InsightsScreen() {
             </View>
           ))}
         </Surface>
-      </View>
+      </Animated.View>
 
-      <View style={{ gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(240)} style={{ gap: Spacing.two }}>
         <ThemedText type="smallBold">Spending by category</ThemedText>
+
+        {barData.length > 0 ? (
+          <Surface style={{ overflow: 'hidden' }}>
+            <BarChart
+              data={barData}
+              width={screenWidth - 80}
+              height={160}
+              barWidth={28}
+              spacing={16}
+              hideRules
+              noOfSections={4}
+              barBorderRadius={4}
+              yAxisThickness={0}
+              xAxisThickness={1}
+              xAxisColor={theme.border}
+              yAxisTextStyle={{ color: theme.textSecondary, fontSize: 10 }}
+              labelWidth={40}
+              xAxisLabelTextStyle={{ color: theme.textSecondary, fontSize: 9 }}
+              isAnimated
+            />
+          </Surface>
+        ) : null}
+
         <Surface style={{ gap: Spacing.three }}>
           {breakdown.map((item) => (
             <CategoryBar key={item.category} item={item} />
           ))}
         </Surface>
-      </View>
+      </Animated.View>
     </ScreenContainer>
   );
 }

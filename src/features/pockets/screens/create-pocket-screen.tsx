@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -69,12 +70,17 @@ export function CreatePocketScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <ThemedText type="subtitle">New pocket</ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <ThemedText type="subtitle">New pocket</ThemedText>
+      </Animated.View>
 
+      <Animated.View entering={FadeInDown.duration(400).delay(140)}>
       <TextField label="Name" placeholder="e.g. New laptop" value={name} onChangeText={setName} />
       <TextField
         label="Savings goal (optional)"
@@ -101,14 +107,16 @@ export function CreatePocketScreen() {
           })}
         </View>
       </View>
+      </Animated.View>
 
-      {error ? (
-        <ThemedText type="small" themeColor="danger">
-          {error}
-        </ThemedText>
-      ) : null}
-
-      <Button label="Create pocket" onPress={handleCreate} loading={isCreating} disabled={!canCreate} />
+      <Animated.View entering={FadeInDown.duration(400).delay(260)}>
+        {error ? (
+          <ThemedText type="small" themeColor="danger">
+            {error}
+          </ThemedText>
+        ) : null}
+        <Button label="Create pocket" onPress={handleCreate} loading={isCreating} disabled={!canCreate} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ export function RequestSuccessScreen({ payer, amountInCents }: RequestSuccessScr
 
   return (
     <ScreenContainer scrollable={false}>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three }}>
+      <Animated.View entering={ZoomIn.duration(400)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three }}>
         <IconCircle size={72} backgroundColor="primaryMuted">
           <Ionicons name="paper-plane-outline" size={32} color={theme.primary} />
         </IconCircle>
@@ -33,9 +34,11 @@ export function RequestSuccessScreen({ payer, amountInCents }: RequestSuccessScr
         <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
           {payer.fullName} will be notified to send {formatMoney(money(amountInCents))}
         </ThemedText>
-      </View>
+      </Animated.View>
 
-      <Button label="Done" onPress={() => router.replace('/(app)')} />
+      <Animated.View entering={FadeInDown.duration(400).delay(200)}>
+        <Button label="Done" onPress={() => router.replace('/(app)')} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

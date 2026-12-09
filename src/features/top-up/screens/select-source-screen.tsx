@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Divider } from '@/components/ui/divider';
@@ -44,10 +45,14 @@ export function SelectSourceScreen() {
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <View style={{ gap: Spacing.two, paddingBottom: Spacing.three }}>
-            <ThemedText type="subtitle">Add money</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Choose a funding source
-            </ThemedText>
+            <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+              <ThemedText type="subtitle">Add money</ThemedText>
+            </Animated.View>
+            <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Choose a funding source
+              </ThemedText>
+            </Animated.View>
           </View>
         }
         ItemSeparatorComponent={Divider}

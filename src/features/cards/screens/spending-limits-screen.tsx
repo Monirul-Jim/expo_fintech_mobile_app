@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -93,19 +94,24 @@ export function SpendingLimitsScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <ThemedText type="subtitle">Spending limits</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        Applies to Send Money and Pay — both count against the same limit
-      </ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <ThemedText type="subtitle">Spending limits</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          Applies to Send Money and Pay — both count against the same limit
+        </ThemedText>
+      </Animated.View>
 
-      {LIMIT_CONFIG.map((config) => {
+      {LIMIT_CONFIG.map((config, i) => {
         const value = limits[config.key];
         return (
-          <View key={config.key} style={{ gap: Spacing.two }}>
+          <Animated.View key={config.key} entering={FadeInDown.duration(400).delay(140 + i * 80)}>
+          <View style={{ gap: Spacing.two }}>
             <View style={styles.header}>
               <Ionicons name={config.icon} size={18} color={theme.textSecondary} />
               <View style={{ flex: 1 }}>
@@ -143,9 +149,11 @@ export function SpendingLimitsScreen() {
               </View>
             </Surface>
           </View>
+          </Animated.View>
         );
       })}
 
+      <Animated.View entering={FadeInDown.duration(400).delay(320)}>
       {error ? (
         <ThemedText type="small" themeColor="danger">
           {error}
@@ -157,6 +165,7 @@ export function SpendingLimitsScreen() {
       ) : null}
 
       <Button label="Save limits" onPress={handleSave} loading={isSaving} />
+      </Animated.View>
     </ScreenContainer>
   );
 }

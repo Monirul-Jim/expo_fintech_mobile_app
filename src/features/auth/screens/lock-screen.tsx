@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -59,7 +60,7 @@ export function LockScreen() {
 
   return (
     <ScreenContainer scrollable={false}>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three }}>
+      <Animated.View entering={ZoomIn.duration(400)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three }}>
         <IconCircle size={72} backgroundColor="primaryMuted">
           <Ionicons
             name={kind === 'face' ? 'scan-outline' : 'finger-print-outline'}
@@ -80,9 +81,9 @@ export function LockScreen() {
             {error}
           </ThemedText>
         ) : null}
-      </View>
+      </Animated.View>
 
-      <View style={{ gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(200)} style={{ gap: Spacing.two }}>
         <Button
           label={`Unlock with ${biometricLabel(kind)}`}
           onPress={promptUnlock}
@@ -95,7 +96,7 @@ export function LockScreen() {
             signOutUser().catch((signOutError) => setError(getAuthErrorMessage(signOutError)));
           }}
         />
-      </View>
+      </Animated.View>
     </ScreenContainer>
   );
 }

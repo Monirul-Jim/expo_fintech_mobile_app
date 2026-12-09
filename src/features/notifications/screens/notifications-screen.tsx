@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FlatList, Pressable, Switch, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Divider } from '@/components/ui/divider';
@@ -48,12 +49,17 @@ export function NotificationsScreen() {
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <View style={{ gap: Spacing.four, paddingBottom: Spacing.four }}>
-            <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-              <Ionicons name="chevron-back" size={24} color={theme.text} />
-            </Pressable>
+            <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+              <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+                <Ionicons name="chevron-back" size={24} color={theme.text} />
+              </Pressable>
+            </Animated.View>
 
-            <ThemedText type="subtitle">Notifications</ThemedText>
+            <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+              <ThemedText type="subtitle">Notifications</ThemedText>
+            </Animated.View>
 
+            <Animated.View entering={FadeInDown.duration(400).delay(140)}>
             <Surface>
               <ListRow
                 leading={
@@ -73,6 +79,7 @@ export function NotificationsScreen() {
                 }
               />
             </Surface>
+            </Animated.View>
           </View>
         }
         ListEmptyComponent={

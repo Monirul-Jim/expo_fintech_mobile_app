@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -44,7 +45,7 @@ export function DashboardScreen() {
 
   return (
     <ScreenContainer>
-      <View style={styles.header}>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)} style={styles.header}>
         <ThemedText type="subtitle">Good morning, {firstName}</ThemedText>
         <Pressable onPress={() => router.push('/notifications')} hitSlop={8} style={styles.bellButton}>
           <Ionicons name="notifications-outline" size={24} color={theme.text} />
@@ -52,17 +53,21 @@ export function DashboardScreen() {
             <View style={[styles.badge, { backgroundColor: theme.danger, borderColor: theme.background }]} />
           ) : null}
         </Pressable>
-      </View>
+      </Animated.View>
 
-      <BalanceCard
-        balance={displayBalance}
-        cardLast4={wallet.accountNumberLast4}
-        holderName={user?.fullName ?? 'NexaPay Member'}
-      />
+      <Animated.View entering={FadeInDown.duration(400).delay(80)}>
+        <BalanceCard
+          balance={displayBalance}
+          cardLast4={wallet.accountNumberLast4}
+          holderName={user?.fullName ?? 'NexaPay Member'}
+        />
+      </Animated.View>
 
-      <QuickActions actions={quickActions} />
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
+        <QuickActions actions={quickActions} />
+      </Animated.View>
 
-      <View style={{ gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(240)} style={{ gap: Spacing.two }}>
         <View style={styles.sectionHeader}>
           <ThemedText type="smallBold">Pockets</ThemedText>
           <ThemedText type="linkPrimary" onPress={() => router.push('/pockets')}>
@@ -95,26 +100,30 @@ export function DashboardScreen() {
             </ThemedText>
           </Pressable>
         </ScrollView>
-      </View>
+      </Animated.View>
 
-      <View style={styles.sectionHeader}>
-        <ThemedText type="smallBold">Recent transactions</ThemedText>
-        <ThemedText type="linkPrimary" onPress={() => router.push('/(app)/activity')}>
-          See all
-        </ThemedText>
-      </View>
-
-      <Surface padded={false} style={styles.transactionsSurface}>
-        <View style={styles.transactionsList}>
-          {recentTransactions.map((transaction) => (
-            <TransactionRow
-              key={transaction.id}
-              transaction={transaction}
-              onPress={(item) => router.push(`/transaction/${item.id}`)}
-            />
-          ))}
+      <Animated.View entering={FadeInDown.duration(400).delay(320)}>
+        <View style={styles.sectionHeader}>
+          <ThemedText type="smallBold">Recent transactions</ThemedText>
+          <ThemedText type="linkPrimary" onPress={() => router.push('/(app)/activity')}>
+            See all
+          </ThemedText>
         </View>
-      </Surface>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.duration(400).delay(380)}>
+        <Surface padded={false} style={styles.transactionsSurface}>
+          <View style={styles.transactionsList}>
+            {recentTransactions.map((transaction) => (
+              <TransactionRow
+                key={transaction.id}
+                transaction={transaction}
+                onPress={(item) => router.push(`/transaction/${item.id}`)}
+              />
+            ))}
+          </View>
+        </Surface>
+      </Animated.View>
     </ScreenContainer>
   );
 }

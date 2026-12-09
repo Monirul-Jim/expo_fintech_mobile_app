@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { ScreenContainer } from '@/components/ui/screen-container';
@@ -22,17 +23,22 @@ export function BudgetsScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-        <Ionicons name="chevron-back" size={24} color={theme.text} />
-      </Pressable>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)}>
+        <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+      </Animated.View>
 
-      <ThemedText type="subtitle">Monthly budgets</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        Set a spending limit per category and get alerted before you go over
-      </ThemedText>
+      <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+        <ThemedText type="subtitle">Monthly budgets</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          Set a spending limit per category and get alerted before you go over
+        </ThemedText>
+      </Animated.View>
 
-      {budgets.map((budget) => (
-        <Surface key={budget.category} style={{ gap: Spacing.two }}>
+      {budgets.map((budget, i) => (
+        <Animated.View key={budget.category} entering={FadeInDown.duration(400).delay(140 + i * 60)}>
+        <Surface style={{ gap: Spacing.two }}>
           <View style={styles.header}>
             <CategoryIcon category={budget.category} />
             <View style={{ flex: 1 }}>
@@ -65,6 +71,7 @@ export function BudgetsScreen() {
             })}
           </View>
         </Surface>
+        </Animated.View>
       ))}
     </ScreenContainer>
   );

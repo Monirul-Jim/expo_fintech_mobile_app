@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
@@ -47,23 +48,27 @@ export function RequestAmountScreen({ payer }: { payer: Recipient }) {
 
   return (
     <ScreenContainer scrollable={false}>
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <Avatar name={payer.fullName} size={56} />
         <ThemedText type="small" themeColor="textSecondary">
           Requesting from
         </ThemedText>
         <ThemedText type="smallBold">{payer.fullName}</ThemedText>
-      </View>
+      </Animated.View>
 
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ThemedText type="title" style={{ fontSize: 52, lineHeight: 58 }}>
           ${digits}
         </ThemedText>
-      </View>
+      </Animated.View>
 
-      <AmountKeypad onKeyPress={handleKeyPress} />
+      <Animated.View entering={FadeInDown.duration(400).delay(160)}>
+        <AmountKeypad onKeyPress={handleKeyPress} />
+      </Animated.View>
 
-      <Button label="Continue" onPress={handleContinue} disabled={!canContinue} />
+      <Animated.View entering={FadeInDown.duration(400).delay(240)}>
+        <Button label="Continue" onPress={handleContinue} disabled={!canContinue} />
+      </Animated.View>
     </ScreenContainer>
   );
 }
