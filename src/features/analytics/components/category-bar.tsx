@@ -2,19 +2,20 @@ import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { CATEGORY_LABELS } from '@/features/transactions/components/category-icon';
+import { useCategoryLabels } from '@/features/transactions/components/category-icon';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney, money } from '@/types/money';
 
 import type { CategoryBreakdownItem } from '../utils/breakdown';
 
 export function CategoryBar({ item }: { item: CategoryBreakdownItem }) {
+  const categoryLabels = useCategoryLabels();
   const theme = useTheme();
 
   return (
     <View style={{ gap: Spacing.one }}>
       <View style={styles.labelRow}>
-        <ThemedText type="small">{CATEGORY_LABELS[item.category]}</ThemedText>
+        <ThemedText type="small">{categoryLabels[item.category]}</ThemedText>
         <ThemedText type="smallBold">{formatMoney(money(item.totalCents))}</ThemedText>
       </View>
       <View style={[styles.track, { backgroundColor: theme.backgroundElement }]}>

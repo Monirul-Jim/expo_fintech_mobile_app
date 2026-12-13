@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View, useColorScheme } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { useTranslation } from '@/hooks/use-translation';
 import { Gradients, Radius, Shadow, Spacing } from '@/constants/theme';
 import { formatMoney, type Money } from '@/types/money';
 
@@ -14,13 +15,14 @@ export type BalanceCardProps = {
 
 export function BalanceCard({ balance, cardLast4, holderName }: BalanceCardProps) {
   const scheme = useColorScheme();
+  const { t } = useTranslation();
   const colors = scheme === 'dark' ? Gradients.cardDark : Gradients.card;
 
   return (
     <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, Shadow]}>
       <View style={styles.topRow}>
         <ThemedText type="small" style={styles.mutedLabel}>
-          Available balance
+          {t('dashboard.availableBalance')}
         </ThemedText>
         <Ionicons name="eye-outline" size={18} color="rgba(255,255,255,0.85)" />
       </View>

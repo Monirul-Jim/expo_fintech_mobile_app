@@ -28,10 +28,12 @@ import { scheduleReversalSweep } from '@/services/reversal-sweep-service';
 import { listSavedRecipients } from '@/services/saved-recipient-service';
 import { formatMoney, money } from '@/types/money';
 import { formatDayLabel } from '@/utils/date';
+import { useTranslation } from '@/hooks/use-translation';
 
 type Tab = 'new' | 'requests';
 
 export function SelectPayerScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const [tab, setTab] = useState<Tab>('new');
@@ -39,10 +41,10 @@ export function SelectPayerScreen() {
   return (
     <ScreenContainer scrollable={false}>
       <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.four, gap: Spacing.four }}>
-        <ThemedText type="subtitle">Request money</ThemedText>
+        <ThemedText type="subtitle">{t('request.title')}</ThemedText>
         <View style={{ flexDirection: 'row', borderRadius: Radius.medium, padding: 4, backgroundColor: theme.backgroundElement }}>
-          <SegmentButton label="New request" active={tab === 'new'} onPress={() => setTab('new')} />
-          <SegmentButton label="Requests" active={tab === 'requests'} onPress={() => setTab('requests')} />
+          <SegmentButton label={t('request.tabNew')} active={tab === 'new'} onPress={() => setTab('new')} />
+          <SegmentButton label={t('request.tabRequests')} active={tab === 'requests'} onPress={() => setTab('requests')} />
         </View>
       </Animated.View>
 
@@ -83,6 +85,7 @@ function SegmentButton({ label, active, onPress }: { label: string; active: bool
 }
 
 function NewRequestTab({ onSelect }: { onSelect: (payer: AccountLookupResult) => void }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<AccountLookupResult[]>([]);
@@ -107,7 +110,7 @@ function NewRequestTab({ onSelect }: { onSelect: (payer: AccountLookupResult) =>
           if (!isCancelled) setResults(accounts);
         })
         .catch((searchError) => {
-          if (!isCancelled) setError(searchError instanceof Error ? searchError.message : 'Search failed.');
+          if (!isCancelled) setError(searchError instanceof Error ? searchError.message : t('send.searchFailed'));
         })
         .finally(() => {
           if (!isCancelled) setIsSearching(false);
@@ -132,14 +135,14 @@ function NewRequestTab({ onSelect }: { onSelect: (payer: AccountLookupResult) =>
       ListHeaderComponent={
         <View style={{ paddingVertical: Spacing.three }}>
           <TextField
-            placeholder="Enter their account number"
+            placeholder={t('request.accountPlaceholder')}
             value={query}
             onChangeText={setQuery}
             keyboardType="number-pad"
             leftAccessory={<Ionicons name="search-outline" size={18} color={theme.textSecondary} />}
             rightAccessory={isSearching ? <ActivityIndicator size="small" color={theme.textSecondary} /> : undefined}
             error={isBrowsingSaved ? undefined : (error ?? undefined)}
-            helperText={isBrowsingSaved || error ? undefined : "Ask them for their NexaPay account number"}
+            helperText={isBrowsingSaved || error ? undefined : t('send.recipientHelper')}
           />
         </View>
       }
@@ -147,14 +150,14 @@ function NewRequestTab({ onSelect }: { onSelect: (payer: AccountLookupResult) =>
         isBrowsingSaved ? (
           <EmptyState
             icon={<Ionicons name="bookmark-outline" size={32} color={theme.textSecondary} />}
-            title="No saved recipients yet"
-            description="Save someone from Send Money to request from them quickly"
+            title={t('send.noSavedTitle')}
+            description={t('request.noSavedDesc')}
           />
         ) : trimmedQuery && !isSearching && !error ? (
           <EmptyState
             icon={<Ionicons name="person-remove-outline" size={32} color={theme.textSecondary} />}
-            title="No account found"
-            description="Double-check the account number and try again"
+            title={t('send.noAccountTitle')}
+            description={t('send.noAccountDesc')}
           />
         ) : null
       }
@@ -174,6 +177,7 @@ function NewRequestTab({ onSelect }: { onSelect: (payer: AccountLookupResult) =>
 }
 
 function RequestsTab() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const notify = useNotify();
@@ -204,15 +208,15 @@ function RequestsTab() {
       scheduleReversalSweep();
       notify({
         kind: 'transaction',
-        title: 'Request accepted',
-        body: `You sent ${formatMoney(money(request.amountCents))} to ${request.counterpartyName}`,
+        title: t('request.acceptedTitle'),
+        body: t('send.notifBody', { amount: formatMoney(money(request.amountCents)), name: request.counterpartyName }),
       });
       refresh();
     } catch (error) {
       notify({
         kind: 'security',
-        title: 'Could not accept request',
-        body: error instanceof Error ? error.message : 'Please try again.',
+        title: t('request.acceptFailed'),
+        body: error instanceof Error ? error.message : t('common.tryAgain'),
       });
     } finally {
       setBusyId(null);
@@ -227,8 +231,8 @@ function RequestsTab() {
       // — this confirms the decline to the payer too.
       notify({
         kind: 'transaction',
-        title: 'Request declined',
-        body: `You declined the ${formatMoney(money(request.amountCents))} request from ${request.counterpartyName}`,
+        title: t('request.declinedTitle'),
+        body: t('request.declinedBody', { amount: formatMoney(money(request.amountCents)), name: request.counterpartyName }),
       });
       refresh();
     } catch {
@@ -246,8 +250,8 @@ function RequestsTab() {
       // this confirms the cancellation to the requester too.
       notify({
         kind: 'transaction',
-        title: 'Request cancelled',
-        body: `You cancelled the ${formatMoney(money(request.amountCents))} request to ${request.counterpartyName}`,
+        title: t('request.cancelledTitle'),
+        body: t('request.cancelledBody', { amount: formatMoney(money(request.amountCents)), name: request.counterpartyName }),
       });
       refresh();
     } catch {
@@ -275,8 +279,8 @@ function RequestsTab() {
       ListEmptyComponent={
         <EmptyState
           icon={<Ionicons name="hand-left-outline" size={32} color={theme.textSecondary} />}
-          title="No requests"
-          description="Requests you make or receive will show up here"
+          title={t('request.none')}
+          description={t('request.noneDesc')}
         />
       }
       renderItem={({ item: request }) => (
@@ -285,8 +289,8 @@ function RequestsTab() {
             leading={<Avatar name={request.counterpartyName} />}
             title={
               request.direction === 'incoming'
-                ? `${request.counterpartyName} requested from you`
-                : `You requested from ${request.counterpartyName}`
+                ? t('request.incomingTitle', { name: request.counterpartyName })
+                : t('request.outgoingTitle', { name: request.counterpartyName })
             }
             subtitle={request.note ?? formatDayLabel(request.createdAt)}
             trailing={
@@ -309,7 +313,7 @@ function RequestsTab() {
                     borderRadius: Radius.small,
                     backgroundColor: theme.backgroundElement,
                   }}>
-                  <ThemedText type="smallBold">Decline</ThemedText>
+                  <ThemedText type="smallBold">{t('request.decline')}</ThemedText>
                 </Pressable>
               </View>
               <View style={{ flex: 1 }}>
@@ -323,7 +327,7 @@ function RequestsTab() {
                     backgroundColor: theme.primary,
                   }}>
                   <ThemedText type="smallBold" style={{ color: theme.onPrimary }}>
-                    {busyId === request.id ? 'Processing…' : 'Accept'}
+                    {busyId === request.id ? t('request.processing') : t('request.accept')}
                   </ThemedText>
                 </Pressable>
               </View>
@@ -341,7 +345,7 @@ function RequestsTab() {
                 backgroundColor: theme.backgroundElement,
               }}>
               <ThemedText type="smallBold" themeColor="danger">
-                Cancel request
+                {t('request.cancel')}
               </ThemedText>
             </Pressable>
           ) : null}
@@ -352,8 +356,9 @@ function RequestsTab() {
 }
 
 function StatusPill({ status }: { status: MoneyRequest['status'] }) {
-  if (status === 'pending') return <Pill label="Pending" tone="warning" />;
-  if (status === 'accepted') return <Pill label="Accepted" tone="success" />;
-  if (status === 'declined') return <Pill label="Declined" tone="danger" />;
-  return <Pill label="Cancelled" tone="neutral" />;
+  const { t } = useTranslation();
+  if (status === 'pending') return <Pill label={t('status.pending')} tone="warning" />;
+  if (status === 'accepted') return <Pill label={t('status.accepted')} tone="success" />;
+  if (status === 'declined') return <Pill label={t('status.declined')} tone="danger" />;
+  return <Pill label={t('status.cancelled')} tone="neutral" />;
 }

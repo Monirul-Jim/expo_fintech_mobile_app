@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
@@ -16,8 +17,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { selectBankAccounts } from '@/redux/feature/bankAccountsSlice';
 import { useAppSelector } from '@/redux/hooks';
 import type { BankAccount } from '@/types/bank-account';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function BankAccountsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const accounts = useAppSelector(selectBankAccounts);
@@ -33,11 +36,11 @@ export function BankAccountsScreen() {
           <View style={{ gap: Spacing.four, paddingBottom: Spacing.four }}>
             <Animated.View entering={FadeInDown.duration(400).delay(0)}>
               <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-                <Ionicons name="chevron-back" size={24} color={theme.text} />
+                <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
               </Pressable>
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-              <ThemedText type="subtitle">Linked banks</ThemedText>
+              <ThemedText type="subtitle">{t('banks.title')}</ThemedText>
             </Animated.View>
           </View>
         }
@@ -48,8 +51,8 @@ export function BankAccountsScreen() {
                 <Ionicons name="business-outline" size={24} color={theme.textSecondary} />
               </IconCircle>
             }
-            title="No banks linked yet"
-            description="Link a bank account to top up your wallet"
+            title={t('banks.noneTitle')}
+            description={t('banks.noneDesc')}
           />
         }
         ItemSeparatorComponent={Divider}
@@ -64,7 +67,7 @@ export function BankAccountsScreen() {
             subtitle={`•••• ${account.accountLast4}`}
             trailing={
               <Pill
-                label={account.status === 'LINKED' ? 'Linked' : 'Pending'}
+                label={account.status === 'LINKED' ? t('banks.linked') : t('banks.pending')}
                 tone={account.status === 'LINKED' ? 'success' : 'warning'}
               />
             }
@@ -73,7 +76,7 @@ export function BankAccountsScreen() {
         ListFooterComponent={
           <View style={{ marginTop: Spacing.four }}>
             <Button
-              label="Link a new bank"
+              label={t('banks.linkNew')}
               variant="secondary"
               onPress={() => router.push('/bank-accounts/link')}
             />

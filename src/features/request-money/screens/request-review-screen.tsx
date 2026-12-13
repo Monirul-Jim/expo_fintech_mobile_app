@@ -13,6 +13,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { createMoneyRequest } from '@/services/money-request-service';
 import { formatMoney, money } from '@/types/money';
 import type { Recipient } from '@/types/user';
+import { useTranslation } from '@/hooks/use-translation';
 
 export type RequestReviewScreenProps = {
   payer: Recipient;
@@ -20,6 +21,7 @@ export type RequestReviewScreenProps = {
 };
 
 export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScreenProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const notify = useNotify();
   const [note, setNote] = useState('');
@@ -36,8 +38,8 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
       // this confirms it to the requester too.
       notify({
         kind: 'transaction',
-        title: 'Request sent',
-        body: `You requested ${formatMoney(amount)} from ${payer.fullName}`,
+        title: t('request.sentTitle'),
+        body: t('request.sentBody', { amount: formatMoney(amount), name: payer.fullName }),
       });
       router.replace({
         pathname: '/request-money/success',
@@ -50,7 +52,7 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
         },
       });
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Could not send this request.');
+      setError(requestError instanceof Error ? requestError.message : t('request.error'));
       setIsSubmitting(false);
     }
   };
@@ -58,7 +60,7 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
   return (
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
-        <ThemedText type="subtitle">Review request</ThemedText>
+        <ThemedText type="subtitle">{t('request.reviewTitle')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ alignItems: 'center', gap: Spacing.two }}>
@@ -75,8 +77,8 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
 
       <Animated.View entering={FadeInDown.duration(400).delay(160)}>
         <TextField
-          label="Note (optional)"
-          placeholder="What's this for?"
+          label={t('common.noteOptional')}
+          placeholder={t('common.noteHint')}
           value={note}
           onChangeText={setNote}
         />
@@ -88,7 +90,7 @@ export function RequestReviewScreen({ payer, amountInCents }: RequestReviewScree
             {error}
           </ThemedText>
         ) : null}
-        <Button label="Send request" onPress={handleSend} loading={isSubmitting} disabled={isSubmitting} />
+        <Button label={t('request.sendButton')} onPress={handleSend} loading={isSubmitting} disabled={isSubmitting} />
       </Animated.View>
     </ScreenContainer>
   );

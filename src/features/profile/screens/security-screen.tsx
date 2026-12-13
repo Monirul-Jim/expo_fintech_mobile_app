@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
@@ -19,8 +20,10 @@ import {
   type BiometricKind,
 } from '@/services/biometric-auth';
 import { setBiometricLockEnabled } from '@/services/biometric-preference';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function SecurityScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -42,18 +45,20 @@ export function SecurityScreen() {
     setError(null);
 
     if (!isAvailable) {
-      setError('Set up Face ID or a fingerprint in your device settings first.');
+      setError(t('security.setUpFirst'));
       return;
     }
 
     setIsBusy(true);
     const success = await authenticateWithBiometrics(
-      nextValue ? `Enable ${biometricLabel(kind)} unlock` : `Disable ${biometricLabel(kind)} unlock`,
+      nextValue
+        ? t('security.enablePrompt', { method: biometricLabel(kind) })
+        : t('security.disablePrompt', { method: biometricLabel(kind) }),
     );
     setIsBusy(false);
 
     if (!success) {
-      setError('Authentication failed. Please try again.');
+      setError(t('security.authFailed'));
       return;
     }
 
@@ -69,12 +74,12 @@ export function SecurityScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">Security</ThemedText>
+        <ThemedText type="subtitle">{t('security.title')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(140)}>
@@ -89,8 +94,8 @@ export function SecurityScreen() {
               />
             </IconCircle>
           }
-          title={`Unlock with ${biometricLabel(kind)}`}
-          subtitle={isAvailable ? 'Require biometrics to open NexaPay' : 'Not set up on this device'}
+          title={t('security.unlockWith', { method: biometricLabel(kind) })}
+          subtitle={isAvailable ? t('security.require') : t('security.notSetUp')}
           trailing={
             <Switch
               value={biometricEnabled}

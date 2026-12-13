@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Divider } from '@/components/ui/divider';
 import { FrozenCardNotice } from '@/components/ui/frozen-card-notice';
@@ -16,8 +17,10 @@ import { selectWallet } from '@/redux/feature/walletSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { useTheme } from '@/hooks/use-theme';
 import type { BankAccount } from '@/types/bank-account';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function SelectSourceScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const bankAccounts = useAppSelector(selectBankAccounts);
@@ -46,11 +49,11 @@ export function SelectSourceScreen() {
         ListHeaderComponent={
           <View style={{ gap: Spacing.two, paddingBottom: Spacing.three }}>
             <Animated.View entering={FadeInDown.duration(400).delay(0)}>
-              <ThemedText type="subtitle">Add money</ThemedText>
+              <ThemedText type="subtitle">{t('topup.title')}</ThemedText>
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(400).delay(60)}>
               <ThemedText type="small" themeColor="textSecondary">
-                Choose a funding source
+                {t('topup.chooseSource')}
               </ThemedText>
             </Animated.View>
           </View>
@@ -64,8 +67,8 @@ export function SelectSourceScreen() {
               </IconCircle>
             }
             title={account.bankName}
-            subtitle={`Bank account •••• ${account.accountLast4}`}
-            trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
+            subtitle={t('topup.bankAccount', { last4: account.accountLast4 })}
+            trailing={<DirectionalIcon name="chevron-forward" size={18} color={theme.textSecondary} />}
             onPress={() => goToAmount(account.id)}
           />
         )}
@@ -78,9 +81,9 @@ export function SelectSourceScreen() {
                   <Ionicons name="card-outline" size={20} color={theme.text} />
                 </IconCircle>
               }
-              title={`${card.network} card`}
+              title={t('topup.cardTitle', { network: card.network })}
               subtitle={`•••• ${card.last4}`}
-              trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
+              trailing={<DirectionalIcon name="chevron-forward" size={18} color={theme.textSecondary} />}
               onPress={() => goToAmount(card.id)}
             />
 
@@ -91,7 +94,7 @@ export function SelectSourceScreen() {
                     <Ionicons name="add-outline" size={20} color={theme.text} />
                   </IconCircle>
                 }
-                title="Link a new bank"
+                title={t('topup.linkBank')}
                 onPress={() => router.push('/bank-accounts/link')}
               />
             </View>

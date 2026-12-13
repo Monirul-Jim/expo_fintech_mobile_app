@@ -10,10 +10,12 @@ import { ScreenContainer } from '@/components/ui/screen-container';
 import { Spacing } from '@/constants/theme';
 import { AmountKeypad } from '@/features/send-money/components/amount-keypad';
 import type { Recipient } from '@/types/user';
+import { useTranslation } from '@/hooks/use-translation';
 
 const MAX_DIGITS = 8;
 
 export function RequestAmountScreen({ payer }: { payer: Recipient }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [digits, setDigits] = useState('0');
 
@@ -51,7 +53,7 @@ export function RequestAmountScreen({ payer }: { payer: Recipient }) {
       <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <Avatar name={payer.fullName} size={56} />
         <ThemedText type="small" themeColor="textSecondary">
-          Requesting from
+          {t('request.requestingFrom')}
         </ThemedText>
         <ThemedText type="smallBold">{payer.fullName}</ThemedText>
       </Animated.View>
@@ -67,7 +69,7 @@ export function RequestAmountScreen({ payer }: { payer: Recipient }) {
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(240)}>
-        <Button label="Continue" onPress={handleContinue} disabled={!canContinue} />
+        <Button label={t('common.continue')} onPress={handleContinue} disabled={!canContinue} />
       </Animated.View>
     </ScreenContainer>
   );

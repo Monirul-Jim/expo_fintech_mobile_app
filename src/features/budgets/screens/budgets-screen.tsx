@@ -1,21 +1,24 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Radius, Spacing } from '@/constants/theme';
-import { CATEGORY_LABELS, CategoryIcon } from '@/features/transactions/components/category-icon';
+import { CategoryIcon, useCategoryLabels } from '@/features/transactions/components/category-icon';
 import { useTheme } from '@/hooks/use-theme';
 import { selectBudgets, setBudgetLimit } from '@/redux/feature/budgetsSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { formatMoney, money } from '@/types/money';
+import { useTranslation } from '@/hooks/use-translation';
 
 const PRESETS_IN_DOLLARS = [100, 200, 300, 500];
 
 export function BudgetsScreen() {
+  const { t } = useTranslation();
+  const categoryLabels = useCategoryLabels();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -25,14 +28,14 @@ export function BudgetsScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">Monthly budgets</ThemedText>
+        <ThemedText type="subtitle">{t('budgets.title')}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Set a spending limit per category and get alerted before you go over
+          {t('budgets.hint')}
         </ThemedText>
       </Animated.View>
 
@@ -42,12 +45,12 @@ export function BudgetsScreen() {
           <View style={styles.header}>
             <CategoryIcon category={budget.category} />
             <View style={{ flex: 1 }}>
-              <ThemedText type="smallBold">{CATEGORY_LABELS[budget.category]}</ThemedText>
+              <ThemedText type="smallBold">{categoryLabels[budget.category]}</ThemedText>
               <ThemedText type="title" style={{ fontSize: 22, lineHeight: 28 }}>
                 {formatMoney(money(budget.limitCents))}
                 <ThemedText type="small" themeColor="textSecondary">
                   {' '}
-                  / month
+                  {t('budgets.perMonth')}
                 </ThemedText>
               </ThemedText>
             </View>

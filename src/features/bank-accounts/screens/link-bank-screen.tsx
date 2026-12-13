@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -22,6 +23,7 @@ import { credit } from '@/redux/feature/walletSlice';
 import { linkBankAccount } from '@/services/bank-account-service';
 import { adjustWalletBalance } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
+import { useTranslation } from '@/hooks/use-translation';
 
 type Step = 'form' | 'connecting' | 'success';
 
@@ -35,6 +37,7 @@ function randomDepositCents() {
 }
 
 export function LinkBankScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -73,11 +76,11 @@ export function LinkBankScreen() {
 
       notify({
         kind: 'transaction',
-        title: 'Bank linked',
-        body: `You added ${values.bankName} to your account`,
+        title: t('banks.linkedTitle'),
+        body: t('banks.linkedBody', { name: values.bankName }),
       });
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Could not link this bank account.');
+      setFormError(error instanceof Error ? error.message : t('banks.linkError'));
       setStep('form');
     }
   };
@@ -89,9 +92,9 @@ export function LinkBankScreen() {
           <IconCircle size={72} backgroundColor="primaryMuted">
             <Ionicons name="sync-outline" size={32} color={theme.primary} />
           </IconCircle>
-          <ThemedText type="subtitle">Connecting to {bankName}…</ThemedText>
+          <ThemedText type="subtitle">{t('banks.connecting', { name: bankName })}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            This won&apos;t take long
+            {t('banks.wontTake')}
           </ThemedText>
         </View>
       </ScreenContainer>
@@ -110,7 +113,7 @@ export function LinkBankScreen() {
             {formatMoney(money(depositedCents))} added to your wallet
           </ThemedText>
         </View>
-        <Button label="Done" onPress={() => router.replace('/bank-accounts')} />
+        <Button label={t('common.done')} onPress={() => router.replace('/bank-accounts')} />
       </ScreenContainer>
     );
   }
@@ -119,15 +122,15 @@ export function LinkBankScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
         <View style={{ gap: Spacing.one }}>
-          <ThemedText type="subtitle">Link a bank account</ThemedText>
+          <ThemedText type="subtitle">{t('banks.linkTitle')}</ThemedText>
           <ThemedText type="default" themeColor="textSecondary">
-            Enter your account details to connect it to NexaPay
+            {t('banks.linkHint')}
           </ThemedText>
         </View>
       </Animated.View>
@@ -139,8 +142,8 @@ export function LinkBankScreen() {
           name="bankName"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Bank name"
-              placeholder="e.g. Chase"
+              label={t('banks.bankName')}
+              placeholder={t('banks.bankPlaceholder')}
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
@@ -154,7 +157,7 @@ export function LinkBankScreen() {
           name="accountHolderName"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Account holder name"
+              label={t('banks.holderName')}
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
@@ -168,14 +171,14 @@ export function LinkBankScreen() {
           name="accountNumber"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Account number"
+              label={t('banks.accountNumber')}
               placeholder="1234567890"
               keyboardType="number-pad"
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
               error={errors.accountNumber?.message}
-              helperText={errors.accountNumber ? undefined : 'Only the last 4 digits are stored'}
+              helperText={errors.accountNumber ? undefined : t('banks.last4Only')}
             />
           )}
         />
@@ -188,7 +191,7 @@ export function LinkBankScreen() {
             {formError}
           </ThemedText>
         ) : null}
-        <Button label="Save and link account" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+        <Button label={t('banks.saveLink')} onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
       </Animated.View>
     </ScreenContainer>
   );

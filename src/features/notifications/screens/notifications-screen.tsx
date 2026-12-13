@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FlatList, Pressable, Switch, View } from 'react-native';
+import { FlatList, I18nManager, Pressable, Switch, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Divider } from '@/components/ui/divider';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -19,6 +20,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { markNotificationRead } from '@/services/notification-service';
 import type { AppNotification, NotificationKind } from '@/types/notification';
 import { formatDayLabel, formatTime } from '@/utils/date';
+import { useTranslation } from '@/hooks/use-translation';
 
 const KIND_ICON: Record<NotificationKind, keyof typeof Ionicons.glyphMap> = {
   transaction: 'swap-horizontal',
@@ -27,6 +29,7 @@ const KIND_ICON: Record<NotificationKind, keyof typeof Ionicons.glyphMap> = {
 };
 
 export function NotificationsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -51,12 +54,12 @@ export function NotificationsScreen() {
           <View style={{ gap: Spacing.four, paddingBottom: Spacing.four }}>
             <Animated.View entering={FadeInDown.duration(400).delay(0)}>
               <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-                <Ionicons name="chevron-back" size={24} color={theme.text} />
+                <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
               </Pressable>
             </Animated.View>
 
             <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-              <ThemedText type="subtitle">Notifications</ThemedText>
+              <ThemedText type="subtitle">{t('notifications.title')}</ThemedText>
             </Animated.View>
 
             <Animated.View entering={FadeInDown.duration(400).delay(140)}>
@@ -67,8 +70,8 @@ export function NotificationsScreen() {
                     <Ionicons name="notifications-outline" size={20} color={theme.primary} />
                   </IconCircle>
                 }
-                title="Push notifications"
-                subtitle="Get alerts for transactions and security events"
+                title={t('notifications.push')}
+                subtitle={t('notifications.pushHint')}
                 trailing={
                   <Switch
                     value={pushNotificationsEnabled}
@@ -85,8 +88,8 @@ export function NotificationsScreen() {
         ListEmptyComponent={
           <EmptyState
             icon={<Ionicons name="notifications-outline" size={32} color={theme.textSecondary} />}
-            title="No notifications yet"
-            description="Activity on your account will show up here"
+            title={t('notifications.noneTitle')}
+            description={t('notifications.noneDesc')}
           />
         }
         ItemSeparatorComponent={Divider}
@@ -107,7 +110,7 @@ export function NotificationsScreen() {
             onPress={() => handlePress(notification)}
             trailing={
               <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'right' }}>
+                <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: I18nManager.isRTL ? 'left' : 'right' }}>
                   {formatDayLabel(notification.occurredAt)}
                   {'\n'}
                   {formatTime(notification.occurredAt)}

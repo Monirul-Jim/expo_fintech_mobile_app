@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
@@ -11,6 +12,7 @@ import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
 import { ProfileAvatarPicker } from '@/features/profile/components/profile-avatar-picker';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/hooks/use-translation';
 import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { signOutUser } from '@/services/auth-service';
@@ -27,67 +29,74 @@ export function ProfileScreen() {
   const theme = useTheme();
   const router = useRouter();
   const user = useAppSelector(selectCurrentUser);
+  const { t } = useTranslation();
 
   const menuGroups: MenuItem[][] = [
     [
       {
         key: 'personal',
         icon: 'person-outline',
-        title: 'Personal information',
+        title: t('profile.personalInfo'),
         onPress: () => router.push('/personal-info'),
       },
       {
         key: 'security',
         icon: 'shield-checkmark-outline',
-        title: 'Security',
+        title: t('profile.security'),
         onPress: () => router.push('/security'),
       },
       {
         key: 'documents',
         icon: 'document-lock-outline',
-        title: 'My verification documents',
+        title: t('profile.documents'),
         onPress: () => router.push('/view-documents'),
       },
       {
         key: 'notifications',
         icon: 'notifications-outline',
-        title: 'Notifications',
+        title: t('profile.notifications'),
         onPress: () => router.push('/notifications'),
       },
       {
         key: 'banks',
         icon: 'business-outline',
-        title: 'Linked banks',
+        title: t('profile.linkedBanks'),
         onPress: () => router.push('/bank-accounts'),
       },
       {
         key: 'pockets',
         icon: 'wallet-outline',
-        title: 'Pockets',
+        title: t('profile.pockets'),
         onPress: () => router.push('/pockets'),
       },
       {
         key: 'scheduled',
         icon: 'repeat-outline',
-        title: 'Scheduled payments',
+        title: t('profile.scheduled'),
         onPress: () => router.push('/scheduled-transfers'),
       },
       {
         key: 'currency',
         icon: 'globe-outline',
-        title: 'Currency & region',
+        title: t('profile.currency'),
         onPress: () => router.push('/currency'),
+      },
+      {
+        key: 'language',
+        icon: 'language-outline',
+        title: t('profile.language'),
+        onPress: () => router.push('/language' as never),
       },
       {
         key: 'statement',
         icon: 'document-text-outline',
-        title: 'Download statement',
+        title: t('profile.statement'),
         onPress: () => router.push('/statement' as never),
       },
       {
         key: 'split',
         icon: 'people-outline',
-        title: 'Split a bill',
+        title: t('profile.splitBill'),
         onPress: () => router.push('/split-bill' as never),
       },
     ],
@@ -95,13 +104,13 @@ export function ProfileScreen() {
       {
         key: 'help',
         icon: 'help-circle-outline',
-        title: 'Help & support',
+        title: t('profile.help'),
         onPress: () => router.push('/help'),
       },
       {
         key: 'logout',
         icon: 'log-out-outline',
-        title: 'Log out',
+        title: t('profile.logout'),
         tone: 'danger',
         onPress: () => {
           signOutUser().catch(() => {});
@@ -115,7 +124,7 @@ export function ProfileScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <ProfileAvatarPicker />
-        <ThemedText type="subtitle">{user?.fullName ?? 'NexaPay Member'}</ThemedText>
+        <ThemedText type="subtitle">{user?.fullName ?? t('profile.memberFallback')}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {user?.email ?? 'member@nexapay.app'}
         </ThemedText>
@@ -137,7 +146,7 @@ export function ProfileScreen() {
                 </IconCircle>
               }
               title={item.title}
-              trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
+              trailing={<DirectionalIcon name="chevron-forward" size={18} color={theme.textSecondary} />}
               onPress={item.onPress}
             />
           ))}

@@ -8,8 +8,10 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function KycDocumentCapture({ onCaptured }: { onCaptured: (uri: string) => void }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [isReady, setIsReady] = useState(false);
@@ -24,9 +26,9 @@ export function KycDocumentCapture({ onCaptured }: { onCaptured: (uri: string) =
       <View style={styles.permissionState}>
         <Ionicons name="card-outline" size={40} color={theme.textSecondary} />
         <ThemedText type="default" themeColor="textSecondary" style={styles.centerText}>
-          Camera access is needed to scan your ID document.
+          {t('kyc.cameraDoc')}
         </ThemedText>
-        <Button label="Grant camera access" onPress={requestPermission} />
+        <Button label={t('kyc.grant')} onPress={requestPermission} />
       </View>
     );
   }
@@ -42,15 +44,15 @@ export function KycDocumentCapture({ onCaptured }: { onCaptured: (uri: string) =
     return (
       <View style={styles.flexColumn}>
         <ThemedText type="smallBold" style={{ textAlign: 'center' }}>
-          Is this readable and glare-free?
+          {t('kyc.readable')}
         </ThemedText>
         <Image source={{ uri: preview }} style={styles.previewImage} contentFit="cover" />
         <View style={styles.actionRow}>
           <View style={styles.flexOne}>
-            <Button label="Retake" variant="secondary" onPress={() => setPreview(null)} />
+            <Button label={t('kyc.retake')} variant="secondary" onPress={() => setPreview(null)} />
           </View>
           <View style={styles.flexOne}>
-            <Button label="Use photo" onPress={() => onCaptured(preview)} />
+            <Button label={t('kyc.usePhoto')} onPress={() => onCaptured(preview)} />
           </View>
         </View>
       </View>
@@ -69,9 +71,9 @@ export function KycDocumentCapture({ onCaptured }: { onCaptured: (uri: string) =
         <View style={styles.frameOverlay} pointerEvents="none" />
       </View>
       <ThemedText type="small" themeColor="textSecondary" style={styles.centerText}>
-        Fit your ID card (NID / passport / driver&apos;s license) inside the frame
+        {t('kyc.fit')}
       </ThemedText>
-      <Button label="Capture" onPress={capture} loading={isCapturing} disabled={!isReady} />
+      <Button label={t('kyc.capture')} onPress={capture} loading={isCapturing} disabled={!isReady} />
     </View>
   );
 }

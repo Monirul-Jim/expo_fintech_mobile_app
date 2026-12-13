@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';
 import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
@@ -6,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
@@ -18,13 +18,15 @@ import { useAppSelector } from '@/redux/hooks';
 import { formatSignedMoney } from '@/types/money';
 import type { Transaction } from '@/types/transaction';
 import { formatDayLabel } from '@/utils/date';
+import type { TranslationKey } from '@/i18n';
+import { useTranslation } from '@/hooks/use-translation';
 
 type Range = '30' | '90' | 'all';
 
-const RANGE_LABELS: Record<Range, string> = {
-  '30': 'Last 30 days',
-  '90': 'Last 90 days',
-  all: 'All time',
+const RANGE_LABEL_KEYS: Record<Range, TranslationKey> = {
+  '30': 'statement.last30',
+  '90': 'statement.last90',
+  all: 'statement.allTime',
 };
 
 function generateCsv(transactions: Transaction[]): string {
@@ -40,6 +42,7 @@ function generateCsv(transactions: Transaction[]): string {
 }
 
 export function StatementScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const allTransactions = useAppSelector(selectAllTransactions);
@@ -74,7 +77,7 @@ export function StatementScreen() {
     if (!exportedPath) return;
     await Sharing.shareAsync(exportedPath, {
       mimeType: 'text/csv',
-      dialogTitle: 'Share Statement',
+      dialogTitle: t('statement.shareDialog'),
     });
   };
 
@@ -82,17 +85,17 @@ export function StatementScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">Statement</ThemedText>
+        <ThemedText type="subtitle">{t('statement.title')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(120)}>
       <View style={{ flexDirection: 'row', gap: Spacing.two }}>
-        {(Object.keys(RANGE_LABELS) as Range[]).map((key) => {
+        {(Object.keys(RANGE_LABEL_KEYS) as Range[]).map((key) => {
           const active = range === key;
           return (
             <Pressable
@@ -108,7 +111,7 @@ export function StatementScreen() {
               <ThemedText
                 type="small"
                 style={{ color: active ? theme.onPrimary : theme.text, textAlign: 'center', fontSize: 11 }}>
-                {RANGE_LABELS[key]}
+                {t(RANGE_LABEL_KEYS[key])}
               </ThemedText>
             </Pressable>
           );
@@ -164,20 +167,20 @@ export function StatementScreen() {
         </Surface>
       ) : (
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          No transactions in this period
+          {t('statement.none')}
         </ThemedText>
       )}
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(340)}>
         <Button
-          label={exportedPath ? 'Re-export CSV' : 'Export as CSV'}
+          label={exportedPath ? t('statement.reExport') : t('statement.export')}
           onPress={handleExport}
           loading={isExporting}
           disabled={isExporting || filteredTransactions.length === 0}
         />
         {exportedPath ? (
-          <Button label="Share statement" variant="secondary" onPress={handleShare} />
+          <Button label={t('statement.share')} variant="secondary" onPress={handleShare} />
         ) : null}
       </Animated.View>
     </ScreenContainer>

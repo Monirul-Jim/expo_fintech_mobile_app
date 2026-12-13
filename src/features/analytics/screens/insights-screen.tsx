@@ -13,14 +13,17 @@ import { Surface } from '@/components/ui/surface';
 import { Radius, Spacing } from '@/constants/theme';
 import { CategoryBar } from '@/features/analytics/components/category-bar';
 import { computeCategoryBreakdown, computeIncomeExpenseTotals } from '@/features/analytics/utils/breakdown';
-import { CATEGORY_LABELS } from '@/features/transactions/components/category-icon';
+import { useCategoryLabels } from '@/features/transactions/components/category-icon';
 import { useTheme } from '@/hooks/use-theme';
 import { selectBudgets } from '@/redux/feature/budgetsSlice';
 import { selectAllTransactions } from '@/redux/feature/transactionsSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { formatMoney, money } from '@/types/money';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function InsightsScreen() {
+  const { t } = useTranslation();
+  const categoryLabels = useCategoryLabels();
   const router = useRouter();
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
@@ -41,7 +44,7 @@ export function InsightsScreen() {
 
   const barData = breakdown.slice(0, 5).map((item) => ({
     value: item.totalCents / 100,
-    label: CATEGORY_LABELS[item.category].substring(0, 6),
+    label: categoryLabels[item.category].substring(0, 6),
     frontColor: theme.primary,
     topLabelComponent: () => null,
   }));
@@ -49,8 +52,8 @@ export function InsightsScreen() {
   return (
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
-        <ThemedText type="subtitle">Insights</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">This month</ThemedText>
+        <ThemedText type="subtitle">{t('insights.title')}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">{t('insights.thisMonth')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ flexDirection: 'row', gap: Spacing.three }}>
@@ -60,7 +63,7 @@ export function InsightsScreen() {
               <Ionicons name="arrow-down-outline" size={16} color={theme.success} />
             </IconCircle>
             <ThemedText type="small" themeColor="textSecondary">
-              Income
+              {t('insights.income')}
             </ThemedText>
           </View>
           <ThemedText type="smallBold" style={{ fontSize: 18 }}>
@@ -74,7 +77,7 @@ export function InsightsScreen() {
               <Ionicons name="arrow-up-outline" size={16} color={theme.danger} />
             </IconCircle>
             <ThemedText type="small" themeColor="textSecondary">
-              Expenses
+              {t('insights.expenses')}
             </ThemedText>
           </View>
           <ThemedText type="smallBold" style={{ fontSize: 18 }}>
@@ -87,28 +90,28 @@ export function InsightsScreen() {
         <Surface style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, backgroundColor: theme.warningMuted, borderColor: theme.warningMuted }}>
           <Ionicons name="warning-outline" size={20} color={theme.warning} />
           <ThemedText type="small" style={{ flex: 1, color: theme.warning }}>
-            You&apos;re close to your {CATEGORY_LABELS[nearLimit[0].category]} budget this month
+            {t('insights.nearLimit', { category: categoryLabels[nearLimit[0].category] })}
           </ThemedText>
         </Surface>
       ) : null}
 
       <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ gap: Spacing.two }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <ThemedText type="smallBold">Budgets</ThemedText>
+          <ThemedText type="smallBold">{t('insights.budgets')}</ThemedText>
           <ThemedText type="linkPrimary" onPress={() => router.push('/budgets')}>
-            Manage
+            {t('insights.manage')}
           </ThemedText>
         </View>
         <Surface style={{ gap: Spacing.three }}>
           {budgetProgress.map((budget) => (
             <View key={budget.category} style={{ gap: Spacing.one }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <ThemedText type="small">{CATEGORY_LABELS[budget.category]}</ThemedText>
+                <ThemedText type="small">{categoryLabels[budget.category]}</ThemedText>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
                   <ThemedText type="smallBold">
                     {formatMoney(money(budget.spentCents))} / {formatMoney(money(budget.limitCents))}
                   </ThemedText>
-                  {budget.ratio >= 1 ? <Pill label="Over" tone="danger" /> : null}
+                  {budget.ratio >= 1 ? <Pill label={t('insights.over')} tone="danger" /> : null}
                 </View>
               </View>
               <View style={{ height: 8, borderRadius: Radius.pill, backgroundColor: theme.backgroundElement, overflow: 'hidden' }}>
@@ -127,7 +130,7 @@ export function InsightsScreen() {
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(240)} style={{ gap: Spacing.two }}>
-        <ThemedText type="smallBold">Spending by category</ThemedText>
+        <ThemedText type="smallBold">{t('insights.byCategory')}</ThemedText>
 
         {barData.length > 0 ? (
           <Surface style={{ overflow: 'hidden' }}>

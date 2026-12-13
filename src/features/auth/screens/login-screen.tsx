@@ -8,19 +8,23 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { Divider } from '@/components/ui/divider';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
 import { Radius, Spacing } from '@/constants/theme';
+import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-button';
 import { loginSchema, type LoginFormValues } from '@/features/auth/validation/schemas';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/hooks/use-translation';
 import { getAuthErrorMessage, sendEmailOtp, signInWithEmail } from '@/services/auth-service';
 import { showComingSoon } from '@/utils/alerts';
 
 export function LoginScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [otpEmail, setOtpEmail] = useState('');
@@ -38,7 +42,7 @@ export function LoginScreen() {
   const handleOtpLogin = async () => {
     const email = otpEmail.trim();
     if (!email) {
-      setFormError('Enter your email above first, then tap Email OTP.');
+      setFormError(t('login.enterEmailFirst'));
       return;
     }
     setIsSendingOtp(true);
@@ -69,7 +73,7 @@ export function LoginScreen() {
       {/* Back button */}
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
@@ -79,10 +83,10 @@ export function LoginScreen() {
           <Ionicons name="lock-closed-outline" size={24} color={theme.primary} />
         </IconCircle>
         <ThemedText type="title" style={{ fontSize: 32, lineHeight: 38 }}>
-          Welcome back
+          {t('login.title')}
         </ThemedText>
         <ThemedText type="default" themeColor="textSecondary">
-          Log in to continue to NexaPay
+          {t('login.subtitle')}
         </ThemedText>
       </Animated.View>
 
@@ -93,7 +97,7 @@ export function LoginScreen() {
           name="email"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Email"
+              label={t('login.email')}
               placeholder="you@example.com"
               autoCapitalize="none"
               keyboardType="email-address"
@@ -111,7 +115,7 @@ export function LoginScreen() {
             name="password"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
-                label="Password"
+                label={t('login.password')}
                 placeholder="••••••••"
                 secureTextEntry={!showPassword}
                 value={value}
@@ -133,8 +137,8 @@ export function LoginScreen() {
           <ThemedText
             type="link"
             style={{ alignSelf: 'flex-end', color: theme.primary }}
-            onPress={() => showComingSoon('Password reset')}>
-            Forgot password?
+            onPress={() => showComingSoon(t('login.passwordReset'))}>
+            {t('login.forgotPassword')}
           </ThemedText>
         </View>
       </Animated.View>
@@ -148,7 +152,7 @@ export function LoginScreen() {
 
       {/* Primary button */}
       <Animated.View entering={FadeInDown.duration(400).delay(240)}>
-        <Button label="Log in" onPress={() => handleSubmit(onSubmit)()} loading={isSubmitting} />
+        <Button label={t('login.submit')} onPress={() => handleSubmit(onSubmit)()} loading={isSubmitting} />
       </Animated.View>
 
       {/* Divider */}
@@ -156,7 +160,7 @@ export function LoginScreen() {
         entering={FadeInDown.duration(400).delay(300)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
         <Divider style={{ flex: 1 }} />
-        <ThemedText type="small" themeColor="textSecondary">or continue with</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">{t('login.orContinueWith')}</ThemedText>
         <Divider style={{ flex: 1 }} />
       </Animated.View>
 
@@ -164,7 +168,7 @@ export function LoginScreen() {
       <Animated.View
         entering={FadeInDown.duration(400).delay(360)}
         style={{ flexDirection: 'row', gap: Spacing.three }}>
-        <SocialButton icon="logo-google" label="Google" />
+        <GoogleSignInButton onError={setFormError} />
         <SocialButton icon="logo-apple" label="Apple" />
         <Pressable
           onPress={handleOtpLogin}
@@ -182,7 +186,7 @@ export function LoginScreen() {
             opacity: pressed || isSendingOtp ? 0.6 : 1,
           })}>
           <Ionicons name="mail-outline" size={18} color={theme.text} />
-          <ThemedText type="small">{isSendingOtp ? '…' : 'OTP'}</ThemedText>
+          <ThemedText type="small">{isSendingOtp ? '…' : t('login.otp')}</ThemedText>
         </Pressable>
       </Animated.View>
 
@@ -190,19 +194,20 @@ export function LoginScreen() {
       <Animated.View
         entering={FadeInDown.duration(400).delay(420)}
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.one }}>
-        <ThemedText type="small" themeColor="textSecondary">Don&apos;t have an account?</ThemedText>
-        <ThemedText type="linkPrimary" onPress={() => router.push('/register')}>Sign up</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">{t('login.noAccount')}</ThemedText>
+        <ThemedText type="linkPrimary" onPress={() => router.push('/register')}>{t('login.signUp')}</ThemedText>
       </Animated.View>
     </ScreenContainer>
   );
 }
 
 function SocialButton({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <Pressable
-      onPress={() => showComingSoon(`${label} sign-in`)}
+      onPress={() => showComingSoon(t('login.socialSignIn', { provider: label }))}
       style={({ pressed }) => ({
         flex: 1,
         flexDirection: 'row',

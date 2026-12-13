@@ -1,3 +1,4 @@
+import { translateActive } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { money } from '@/types/money';
 import type { Transaction } from '@/types/transaction';
@@ -16,13 +17,15 @@ type ActivityRow = {
 };
 
 function toTransaction(row: ActivityRow): Transaction {
-  const name = row.counterparty_name ?? 'a NexaPay user';
+  const name = row.counterparty_name ?? translateActive('activity.counterparty');
 
   if (row.kind === 'purchase') {
     const isDeclined = row.status === 'declined';
     return {
       id: row.id,
-      title: isDeclined ? `Declined at ${name}` : `Paid at ${name}`,
+      title: isDeclined
+        ? translateActive('pay.declinedAt', { name })
+        : translateActive('pay.paidAt', { name }),
       subtitle: isDeclined ? row.decline_reason ?? undefined : undefined,
       amount: money(-row.amount_cents),
       direction: 'DEBIT',
@@ -37,8 +40,10 @@ function toTransaction(row: ActivityRow): Transaction {
 
   return {
     id: row.id,
-    title: isSent ? `Sent to ${name}` : `Received from ${name}`,
-    subtitle: isReversed ? (isSent ? 'Returned to your balance' : (row.decline_reason ?? undefined)) : undefined,
+    title: isSent
+      ? translateActive('send.localTitle', { name })
+      : translateActive('activity.receivedFrom', { name }),
+    subtitle: isReversed ? (isSent ? translateActive('activity.returned') : (row.decline_reason ?? undefined)) : undefined,
     amount: money(isSent ? -row.amount_cents : row.amount_cents),
     direction: isSent ? 'DEBIT' : 'CREDIT',
     status: isReversed ? 'REVERSED' : 'COMPLETED',

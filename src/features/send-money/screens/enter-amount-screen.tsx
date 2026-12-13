@@ -13,10 +13,12 @@ import { selectWallet } from '@/redux/feature/walletSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { formatMoney, money } from '@/types/money';
 import type { Recipient } from '@/types/user';
+import { useTranslation } from '@/hooks/use-translation';
 
 const MAX_DIGITS = 8;
 
 export function EnterAmountScreen({ recipient }: { recipient: Recipient }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const wallet = useAppSelector(selectWallet);
   const [digits, setDigits] = useState('0');
@@ -56,7 +58,7 @@ export function EnterAmountScreen({ recipient }: { recipient: Recipient }) {
       <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ alignItems: 'center', gap: Spacing.two }}>
         <Avatar name={recipient.fullName} size={56} />
         <ThemedText type="small" themeColor="textSecondary">
-          Sending to
+          {t('send.sendingTo')}
         </ThemedText>
         <ThemedText type="smallBold">{recipient.fullName}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -70,14 +72,14 @@ export function EnterAmountScreen({ recipient }: { recipient: Recipient }) {
         </ThemedText>
         {exceedsBalance ? (
           <ThemedText type="small" themeColor="danger">
-            Exceeds available balance of {formatMoney(money(wallet.balanceInCents))}
+            {t('send.exceedsBalance', { amount: formatMoney(money(wallet.balanceInCents)) })}
           </ThemedText>
         ) : null}
       </View>
 
       <AmountKeypad onKeyPress={handleKeyPress} />
 
-      <Button label="Continue" onPress={handleContinue} disabled={!canContinue} />
+      <Button label={t('common.continue')} onPress={handleContinue} disabled={!canContinue} />
     </ScreenContainer>
   );
 }

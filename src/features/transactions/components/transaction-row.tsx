@@ -9,6 +9,7 @@ import type { Transaction } from '@/types/transaction';
 import { formatTime } from '@/utils/date';
 
 import { CategoryIcon } from './category-icon';
+import { useTranslation } from '@/hooks/use-translation';
 
 export type TransactionRowProps = {
   transaction: Transaction;
@@ -16,6 +17,7 @@ export type TransactionRowProps = {
 };
 
 export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const amountColor = transaction.direction === 'CREDIT' ? theme.success : theme.text;
 
@@ -33,7 +35,7 @@ export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
           {transaction.status !== 'COMPLETED' ? (
             <Pill
               label={
-                transaction.status === 'PENDING' ? 'Pending' : transaction.status === 'REVERSED' ? 'Reversed' : 'Failed'
+                transaction.status === 'PENDING' ? t('status.pending') : transaction.status === 'REVERSED' ? t('status.reversed') : t('status.failed')
               }
               tone={transaction.status === 'PENDING' ? 'warning' : transaction.status === 'REVERSED' ? 'primary' : 'danger'}
             />

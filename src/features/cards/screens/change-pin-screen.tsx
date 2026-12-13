@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -16,8 +17,10 @@ import { buildChangePinSchema, type ChangePinFormValues } from '@/features/cards
 import { useNotify } from '@/hooks/use-notify';
 import { useTheme } from '@/hooks/use-theme';
 import { hasCardPin, setCardPin, verifyCardPin } from '@/services/card-pin-service';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function ChangePinScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const notify = useNotify();
@@ -60,7 +63,7 @@ export function ChangePinScreen() {
     if (requireCurrentPin) {
       const isCorrect = await verifyCardPin(values.currentPin).catch(() => false);
       if (!isCorrect) {
-        setError('currentPin', { message: 'Current PIN is incorrect' });
+        setError('currentPin', { message: 'validation.pinIncorrect' });
         return;
       }
     }
@@ -70,11 +73,11 @@ export function ChangePinScreen() {
       setSaved(true);
       notify({
         kind: 'security',
-        title: 'Card PIN changed',
-        body: "Your card PIN was updated. If this wasn't you, contact support immediately.",
+        title: t('pin.changedTitle'),
+        body: t('pin.changedBody'),
       });
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Could not update your PIN.');
+      setFormError(error instanceof Error ? error.message : t('pin.updateError'));
     }
   };
 
@@ -85,12 +88,12 @@ export function ChangePinScreen() {
           <IconCircle size={72} backgroundColor="successMuted">
             <Ionicons name="checkmark" size={36} color={theme.success} />
           </IconCircle>
-          <ThemedText type="subtitle">PIN updated</ThemedText>
+          <ThemedText type="subtitle">{t('pin.updated')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            Use your new PIN next time you pay in store or at an ATM
+            {t('pin.updatedHint')}
           </ThemedText>
         </View>
-        <Button label="Done" onPress={() => router.back()} />
+        <Button label={t('common.done')} onPress={() => router.back()} />
       </ScreenContainer>
     );
   }
@@ -99,7 +102,7 @@ export function ChangePinScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
@@ -107,11 +110,11 @@ export function ChangePinScreen() {
         <IconCircle size={64} backgroundColor="primaryMuted">
           <Ionicons name="lock-closed-outline" size={28} color={theme.primary} />
         </IconCircle>
-        <ThemedText type="subtitle">{requireCurrentPin ? 'Change PIN' : 'Set up your PIN'}</ThemedText>
+        <ThemedText type="subtitle">{requireCurrentPin ? t('cards.changePin') : t('pin.setUp')}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
           {requireCurrentPin
-            ? 'Enter your current PIN, then choose a new one'
-            : "Choose a 4-digit PIN you'll remember"}
+            ? t('pin.enterCurrent')
+            : t('pin.chooseNew')}
         </ThemedText>
       </Animated.View>
 
@@ -123,7 +126,7 @@ export function ChangePinScreen() {
             name="currentPin"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
-                label="Current PIN"
+                label={t('pin.current')}
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
@@ -143,7 +146,7 @@ export function ChangePinScreen() {
           name="pin"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="New PIN"
+              label={t('pin.new')}
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
@@ -161,7 +164,7 @@ export function ChangePinScreen() {
           name="confirmPin"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Confirm PIN"
+              label={t('pin.confirm')}
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
@@ -174,8 +177,6 @@ export function ChangePinScreen() {
           )}
         />
       </View>
-
-      </View>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(260)}>
@@ -185,7 +186,7 @@ export function ChangePinScreen() {
           </ThemedText>
         ) : null}
         <Button
-          label="Update PIN"
+          label={t('pin.update')}
           onPress={handleSubmit(onSubmit)}
           loading={isSubmitting || isChecking}
           disabled={isChecking}

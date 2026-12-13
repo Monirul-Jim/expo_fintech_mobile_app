@@ -24,6 +24,8 @@ import { ScreenContainer } from '@/components/ui/screen-container';
 import { Spacing, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney, money } from '@/types/money';
+import { getActiveLocale } from '@/i18n';
+import { useTranslation } from '@/hooks/use-translation';
 
 function ConfettiParticle({ delay, angle, distance, color }: { delay: number; angle: number; distance: number; color: string }) {
   const opacity = useSharedValue(0);
@@ -89,6 +91,7 @@ function ConfettiParticle({ delay, angle, distance, color }: { delay: number; an
 }
 
 export function TopUpSuccessScreen({ amountInCents }: { amountInCents: number }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
 
@@ -133,14 +136,17 @@ export function TopUpSuccessScreen({ amountInCents }: { amountInCents: number })
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Successfully added ${formatMoney(money(amountInCents))} to my NexaPay Wallet. Ref: #TOP-${Math.floor(100000 + Math.random() * 900000)}`,
+        message: t('topup.shareMessage', {
+          amount: formatMoney(money(amountInCents)),
+          ref: Math.floor(100000 + Math.random() * 900000),
+        }),
       });
     } catch (e) {
       // Ignore share error
     }
   };
 
-  const txnDate = new Date().toLocaleDateString('en-US', {
+  const txnDate = new Date().toLocaleDateString(getActiveLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -178,7 +184,7 @@ export function TopUpSuccessScreen({ amountInCents }: { amountInCents: number })
           <View style={[styles.badge, { backgroundColor: theme.successMuted }]}>
             <Ionicons name="checkmark-circle" size={16} color={theme.success} />
             <ThemedText type="small" style={{ color: theme.success, fontWeight: '700' }}>
-              Deposit Completed
+              {t('topup.successTitle')}
             </ThemedText>
           </View>
 
@@ -187,7 +193,7 @@ export function TopUpSuccessScreen({ amountInCents }: { amountInCents: number })
           </ThemedText>
 
           <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            Funds have been added to your primary balance
+            {t('topup.successDesc')}
           </ThemedText>
         </Animated.View>
 
@@ -199,9 +205,9 @@ export function TopUpSuccessScreen({ amountInCents }: { amountInCents: number })
                 <Ionicons name="wallet-outline" size={24} color={theme.primary} />
               </View>
               <View style={{ flex: 1, gap: Spacing.one }}>
-                <ThemedText type="defaultSemiBold">NexaPay Wallet</ThemedText>
+                <ThemedText type="defaultSemiBold">{t('common.nexapayWallet')}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  Deposit Status: Active
+                  {t('topup.status')}
                 </ThemedText>
               </View>
             </View>
@@ -210,23 +216,23 @@ export function TopUpSuccessScreen({ amountInCents }: { amountInCents: number })
 
             <View style={styles.detailRow}>
               <ThemedText type="small" themeColor="textSecondary">
-                Date & Time
+                {t('common.dateTime')}
               </ThemedText>
               <ThemedText type="smallSemiBold">{txnDate}</ThemedText>
             </View>
 
             <View style={styles.detailRow}>
               <ThemedText type="small" themeColor="textSecondary">
-                Deposit Fee
+                {t('topup.fee')}
               </ThemedText>
               <ThemedText type="smallSemiBold" style={{ color: theme.success }}>
-                Free (৳0.00)
+                {t('common.freeZero')}
               </ThemedText>
             </View>
 
             <View style={styles.detailRow}>
               <ThemedText type="small" themeColor="textSecondary">
-                Reference ID
+                {t('topup.reference')}
               </ThemedText>
               <ThemedText type="smallSemiBold">#TOP-883492</ThemedText>
             </View>
@@ -237,13 +243,13 @@ export function TopUpSuccessScreen({ amountInCents }: { amountInCents: number })
       {/* Action Buttons */}
       <Animated.View entering={FadeInUp.delay(500).duration(400)} style={styles.buttonRow}>
         <Button
-          label="Share Receipt"
+          label={t('common.shareReceipt')}
           variant="outline"
           onPress={handleShare}
           style={{ flex: 1 }}
         />
         <Button
-          label="Done"
+          label={t('common.done')}
           onPress={() => router.replace('/(app)')}
           style={{ flex: 1 }}
         />

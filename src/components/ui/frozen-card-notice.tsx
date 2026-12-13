@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/button';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/hooks/use-translation';
 
 /** Shown in place of Send Money / Pay / Add Money while the card is frozen or reported lost/stolen. */
 export function FrozenCardNotice({ isReportedLost = false }: { isReportedLost?: boolean }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
 
@@ -19,12 +21,12 @@ export function FrozenCardNotice({ isReportedLost = false }: { isReportedLost?: 
         <Ionicons name="snow-outline" size={32} color={theme.danger} />
       </IconCircle>
       <ThemedText type="subtitle" style={{ textAlign: 'center' }}>
-        {isReportedLost ? 'Card reported lost or stolen' : 'Card frozen'}
+        {isReportedLost ? t('report.reportedTitle') : t('cards.frozenTitle')}
       </ThemedText>
       <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-        Your card is frozen, so money can&apos;t be sent, added, or paid right now.
+        {t('cards.frozenNotice')}
       </ThemedText>
-      <Button label="Manage card" onPress={() => router.push('/(app)/cards')} />
+      <Button label={t('cards.manage')} onPress={() => router.push('/(app)/cards')} />
     </View>
   );
 }

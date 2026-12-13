@@ -18,8 +18,10 @@ import {
   getBiometricAvailability,
   type BiometricKind,
 } from '@/services/biometric-auth';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function LockScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const [kind, setKind] = useState<BiometricKind>('generic');
@@ -37,17 +39,17 @@ export function LockScreen() {
 
     if (!availability.isAvailable) {
       setIsAuthenticating(false);
-      setError('Biometric authentication is not set up on this device.');
+      setError(t('lock.notSetUp'));
       return;
     }
 
-    const success = await authenticateWithBiometrics('Unlock NexaPay');
+    const success = await authenticateWithBiometrics(t('lock.prompt'));
     setIsAuthenticating(false);
 
     if (success) {
       dispatch(unlockApp());
     } else {
-      setError('Authentication failed. Try again.');
+      setError(t('lock.failed'));
     }
   };
 
@@ -69,11 +71,11 @@ export function LockScreen() {
           />
         </IconCircle>
 
-        <ThemedText type="subtitle">NexaPay is locked</ThemedText>
+        <ThemedText type="subtitle">{t('lock.title')}</ThemedText>
         <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
           {isAvailable
-            ? `Unlock with ${biometricLabel(kind)} to continue`
-            : 'Biometric unlock is unavailable on this device'}
+            ? t('lock.unlockContinue', { method: biometricLabel(kind) })
+            : t('lock.unavailable')}
         </ThemedText>
 
         {error ? (
@@ -85,12 +87,12 @@ export function LockScreen() {
 
       <Animated.View entering={FadeInDown.duration(400).delay(200)} style={{ gap: Spacing.two }}>
         <Button
-          label={`Unlock with ${biometricLabel(kind)}`}
+          label={t('lock.unlockWith', { method: biometricLabel(kind) })}
           onPress={promptUnlock}
           loading={isAuthenticating}
         />
         <Button
-          label="Log out"
+          label={t('profile.logout')}
           variant="ghost"
           onPress={() => {
             signOutUser().catch((signOutError) => setError(getAuthErrorMessage(signOutError)));

@@ -28,6 +28,7 @@ import { adjustWalletBalance, transferFunds } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
 import type { TransferFrequency } from '@/types/scheduled-transfer';
 import type { Recipient } from '@/types/user';
+import { useTranslation } from '@/hooks/use-translation';
 
 export type ReviewScreenProps = {
   recipient: Recipient;
@@ -35,6 +36,7 @@ export type ReviewScreenProps = {
 };
 
 export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -64,7 +66,7 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
       // payment back within seconds instead of waiting for the periodic cron.
       scheduleReversalSweep();
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Could not send this transfer.');
+      setSubmitError(error instanceof Error ? error.message : t('send.error'));
       setIsSubmitting(false);
       return;
     }
@@ -73,7 +75,7 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
     dispatch(
       addRealTransaction({
         id: `local_${Date.now()}`,
-        title: `Sent to ${recipient.fullName}`,
+        title: t('send.localTitle', { name: recipient.fullName }),
         amount: money(-amountInCents),
         direction: 'DEBIT',
         status: 'COMPLETED',
@@ -85,8 +87,8 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
     // gets their own confirmation from here.
     notify({
       kind: 'transaction',
-      title: 'Money sent',
-      body: `You sent ${formatMoney(money(amountInCents))} to ${recipient.fullName}`,
+      title: t('send.notifTitle'),
+      body: t('send.notifBody', { amount: formatMoney(money(amountInCents)), name: recipient.fullName }),
     });
 
     if (spareChangeCents > 0) {
@@ -127,7 +129,7 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
   return (
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
-        <ThemedText type="subtitle">Review transfer</ThemedText>
+        <ThemedText type="subtitle">{t('send.reviewTitle')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ alignItems: 'center', gap: Spacing.two }}>
@@ -136,7 +138,7 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
           {formatMoney(amount)}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          to {recipient.fullName}
+          {t('send.to', { name: recipient.fullName })}
           {recipient.handle ? ` (${recipient.handle})` : ''}
           {recipient.bankName ? ` · ${recipient.bankName}` : ''}
         </ThemedText>
@@ -144,16 +146,16 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
 
       <Animated.View entering={FadeInDown.duration(400).delay(160)}>
       <Surface style={{ gap: Spacing.three }}>
-        <DetailRow label="Recipient" value={recipient.fullName} />
+        <DetailRow label={t('send.recipient')} value={recipient.fullName} />
         <Divider />
-        <DetailRow label="Amount" value={formatMoney(amount)} />
+        <DetailRow label={t('common.amount')} value={formatMoney(amount)} />
         <Divider />
-        <DetailRow label="Fee" value="Free" />
+        <DetailRow label={t('common.fee')} value={t('common.free')} />
         {spareChangeCents > 0 ? (
           <>
             <Divider />
             <DetailRow
-              label="Round-up to Pocket"
+              label={t('send.roundUp')}
               value={`+${formatMoney(money(spareChangeCents))}`}
             />
           </>
@@ -163,8 +165,8 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
 
       <Animated.View entering={FadeInDown.duration(400).delay(240)}>
       <TextField
-        label="Note (optional)"
-        placeholder="What's this for?"
+        label={t('common.noteOptional')}
+        placeholder={t('common.noteHint')}
         value={note}
         onChangeText={setNote}
       />
@@ -176,9 +178,9 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
             <Ionicons name="repeat-outline" size={20} color={theme.primary} />
           </IconCircle>
           <View style={{ flex: 1, gap: 2 }}>
-            <ThemedText type="default">Repeat this payment</ThemedText>
+            <ThemedText type="default">{t('send.repeat')}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              Automatically send again
+              {t('send.repeatHint')}
             </ThemedText>
           </View>
           <Switch value={repeatEnabled} onValueChange={setRepeatEnabled} />
@@ -200,7 +202,7 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
                     backgroundColor: active ? theme.primary : theme.backgroundElement,
                   }}>
                   <ThemedText type="small" style={{ color: active ? theme.onPrimary : theme.text }}>
-                    {option === 'WEEKLY' ? 'Weekly' : 'Monthly'}
+                    {option === 'WEEKLY' ? t('send.weekly') : t('send.monthly')}
                   </ThemedText>
                 </Pressable>
               );
@@ -216,7 +218,7 @@ export function ReviewScreen({ recipient, amountInCents }: ReviewScreenProps) {
       ) : null}
 
       <Button
-        label="Confirm & send"
+        label={t('send.confirmSend')}
         onPress={handleConfirm}
         loading={isSubmitting}
         disabled={isSubmitting}

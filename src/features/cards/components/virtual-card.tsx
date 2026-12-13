@@ -4,8 +4,10 @@ import { StyleSheet, View, useColorScheme } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Gradients, Radius, Shadow, Spacing } from '@/constants/theme';
 import type { VirtualCard } from '@/types/card';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function VirtualCardVisual({ card, revealed = false }: { card: VirtualCard; revealed?: boolean }) {
+  const { t } = useTranslation();
   const scheme = useColorScheme();
   const colors = scheme === 'dark' ? Gradients.cardDark : Gradients.card;
 
@@ -17,7 +19,7 @@ export function VirtualCardVisual({ card, revealed = false }: { card: VirtualCar
         </ThemedText>
         {card.status === 'FROZEN' ? (
           <ThemedText type="small" style={styles.frozenLabel}>
-            Frozen
+            {t('cards.frozenLabel')}
           </ThemedText>
         ) : null}
       </View>

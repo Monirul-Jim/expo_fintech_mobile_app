@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Switch } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
@@ -17,8 +18,10 @@ import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { setCardFrozenState, selectWallet } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setCardFrozen } from '@/services/wallet-service';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function CardsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -39,8 +42,8 @@ export function CardsScreen() {
       await setCardFrozen(user.id, next, false);
       notify({
         kind: 'security',
-        title: next ? 'Card frozen' : 'Card unfrozen',
-        body: next ? 'No new transactions will be approved.' : 'Your card can be used again.',
+        title: next ? t('cards.frozenTitle') : t('cards.unfrozenTitle'),
+        body: next ? t('cards.frozenBody') : t('cards.unfrozenBody'),
       });
     } catch {
       dispatch(setCardFrozenState({ isFrozen: !next, isReportedLost: wallet.isReportedLost }));
@@ -52,7 +55,7 @@ export function CardsScreen() {
   return (
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
-        <ThemedText type="subtitle">Cards</ThemedText>
+        <ThemedText type="subtitle">{t('cards.title')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(80)}>
@@ -67,11 +70,11 @@ export function CardsScreen() {
               <Ionicons name="snow-outline" size={20} color={theme.primary} />
             </IconCircle>
           }
-          title="Freeze card"
+          title={t('cards.freezeCard')}
           subtitle={
             wallet.isReportedLost
-              ? 'Reported lost or stolen — undo it in Report card'
-              : 'Temporarily block new transactions'
+              ? t('cards.freezeHintLost')
+              : t('cards.freezeHint')
           }
           trailing={
             <Switch
@@ -87,9 +90,9 @@ export function CardsScreen() {
               <Ionicons name="phone-portrait-outline" size={20} color={theme.text} />
             </IconCircle>
           }
-          title="Add to Apple / Google Wallet"
-          subtitle="Pay with your phone"
-          trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
+          title={t('cards.addToWallet')}
+          subtitle={t('cards.addToWalletHint')}
+          trailing={<DirectionalIcon name="chevron-forward" size={18} color={theme.textSecondary} />}
           onPress={() => router.push('/add-to-wallet')}
         />
       </Surface>
@@ -99,22 +102,22 @@ export function CardsScreen() {
       <Surface style={{ gap: 0 }}>
         <CardSettingRow
           icon="lock-closed-outline"
-          title="Change PIN"
+          title={t('cards.changePin')}
           onPress={() => router.push('/change-pin')}
         />
         <CardSettingRow
           icon={revealed ? 'eye-off-outline' : 'eye-outline'}
-          title={revealed ? 'Hide card details' : 'Show card details'}
+          title={revealed ? t('cards.hideDetails') : t('cards.showDetails')}
           onPress={() => setRevealed((current) => !current)}
         />
         <CardSettingRow
           icon="options-outline"
-          title="Spending limits"
+          title={t('cards.spendingLimits')}
           onPress={() => router.push('/spending-limits')}
         />
         <CardSettingRow
           icon="close-circle-outline"
-          title="Report lost or stolen"
+          title={t('cards.reportLost')}
           tone="danger"
           onPress={() => router.push('/report-card')}
         />
@@ -145,7 +148,7 @@ function CardSettingRow({
         </IconCircle>
       }
       title={title}
-      trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
+      trailing={<DirectionalIcon name="chevron-forward" size={18} color={theme.textSecondary} />}
       onPress={onPress}
     />
   );

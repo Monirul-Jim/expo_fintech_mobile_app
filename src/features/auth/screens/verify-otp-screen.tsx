@@ -12,19 +12,22 @@ import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getAuthErrorMessage, sendEmailOtp, verifyEmailOtp } from '@/services/auth-service';
+import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/i18n';
 
 export function VerifyOtpScreen({ email }: { email: string }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const [code, setCode] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [resendLabel, setResendLabel] = useState('Resend code');
+  const [resendLabel, setResendLabel] = useState<TranslationKey>('otp.resend');
   const [error, setError] = useState<string | null>(null);
 
   const handleVerify = async () => {
     if (code.length !== 6) {
-      setError('Please enter the 6-digit code.');
+      setError(t('otp.enterCode'));
       return;
     }
     setIsVerifying(true);
@@ -44,8 +47,8 @@ export function VerifyOtpScreen({ email }: { email: string }) {
     setError(null);
     try {
       await sendEmailOtp(email);
-      setResendLabel('Sent!');
-      setTimeout(() => setResendLabel('Resend code'), 2000);
+      setResendLabel('otp.sent');
+      setTimeout(() => setResendLabel('otp.resend'), 2000);
     } catch (err) {
       setError(getAuthErrorMessage(err as Error));
     } finally {
@@ -69,16 +72,16 @@ export function VerifyOtpScreen({ email }: { email: string }) {
           <Ionicons name="mail-outline" size={24} color={theme.primary} />
         </IconCircle>
         <ThemedText type="title" style={{ fontSize: 32, lineHeight: 38 }}>
-          Check your email
+          {t('otp.checkEmail')}
         </ThemedText>
         <ThemedText type="default" themeColor="textSecondary">
-          We sent a 6-digit code to {email}
+          {t('otp.sentTo', { email })}
         </ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(160)}>
         <TextField
-          label="Verification code"
+          label={t('otp.code')}
           placeholder="123456"
           value={code}
           onChangeText={(text) => setCode(text.replace(/[^0-9]/g, '').slice(0, 6))}
@@ -93,12 +96,12 @@ export function VerifyOtpScreen({ email }: { email: string }) {
             {error}
           </ThemedText>
         ) : null}
-        <Button label="Verify" onPress={handleVerify} loading={isVerifying} disabled={isVerifying} />
+        <Button label={t('otp.verify')} onPress={handleVerify} loading={isVerifying} disabled={isVerifying} />
         <ThemedText
           type="linkPrimary"
           style={{ textAlign: 'center' }}
           onPress={isResending ? undefined : handleResend}>
-          {resendLabel}
+          {t(resendLabel)}
         </ThemedText>
       </Animated.View>
     </ScreenContainer>

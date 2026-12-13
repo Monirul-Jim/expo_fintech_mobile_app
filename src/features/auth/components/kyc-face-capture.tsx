@@ -8,18 +8,21 @@ import { Button } from '@/components/ui/button';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { FaceCaptures } from '@/services/kyc-service';
+import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/i18n';
 
 type FaceStep = keyof FaceCaptures;
 
-const STEPS: { key: FaceStep; instruction: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { key: 'center', instruction: 'Look straight at the camera', icon: 'person-outline' },
-  { key: 'left', instruction: 'Slowly turn your head left', icon: 'arrow-back-outline' },
-  { key: 'right', instruction: 'Slowly turn your head right', icon: 'arrow-forward-outline' },
+const STEPS: { key: FaceStep; instruction: TranslationKey; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { key: 'center', instruction: 'kyc.faceCenter', icon: 'person-outline' },
+  { key: 'left', instruction: 'kyc.faceLeft', icon: 'arrow-back-outline' },
+  { key: 'right', instruction: 'kyc.faceRight', icon: 'arrow-forward-outline' },
 ];
 
 const COUNTDOWN_SECONDS = 3;
 
 export function KycFaceCapture({ onCaptured }: { onCaptured: (captures: FaceCaptures) => void }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [isReady, setIsReady] = useState(false);
@@ -78,9 +81,9 @@ export function KycFaceCapture({ onCaptured }: { onCaptured: (captures: FaceCapt
       <View style={styles.permissionState}>
         <Ionicons name="camera-reverse-outline" size={40} color={theme.textSecondary} />
         <ThemedText type="default" themeColor="textSecondary" style={styles.centerText}>
-          Camera access is needed for the face verification scan.
+          {t('kyc.cameraFace')}
         </ThemedText>
-        <Button label="Grant camera access" onPress={requestPermission} />
+        <Button label={t('kyc.grant')} onPress={requestPermission} />
       </View>
     );
   }
@@ -118,7 +121,7 @@ export function KycFaceCapture({ onCaptured }: { onCaptured: (captures: FaceCapt
 
       <View style={styles.instructionRow}>
         <Ionicons name={step.icon} size={22} color={theme.primary} />
-        <ThemedText type="smallBold">{step.instruction}</ThemedText>
+        <ThemedText type="smallBold">{t(step.instruction)}</ThemedText>
       </View>
     </View>
   );
@@ -158,7 +161,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    right: 0,
+    end: 0,
     bottom: 0,
     margin: Spacing.five,
     borderRadius: 999,
@@ -168,7 +171,7 @@ const styles = StyleSheet.create({
   countdownBadge: {
     position: 'absolute',
     top: Spacing.three,
-    right: Spacing.three,
+    end: Spacing.three,
     width: 36,
     height: 36,
     borderRadius: 18,

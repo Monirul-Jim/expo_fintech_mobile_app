@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -21,10 +22,12 @@ import { contributeToPocket, deletePocket } from '@/services/pocket-service';
 import { adjustWalletBalance } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
 import type { Pocket } from '@/types/pocket';
+import { useTranslation } from '@/hooks/use-translation';
 
 const MAX_DIGITS = 8;
 
 export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -63,14 +66,14 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
 
   const handleDelete = () => {
     Alert.alert(
-      `Delete ${pocket.name}?`,
+      t('pockets.deleteTitle', { name: pocket.name }),
       pocket.savedCents > 0
-        ? `${formatMoney(money(pocket.savedCents))} will be returned to your wallet. This can't be undone.`
-        : "This can't be undone.",
+        ? t('pockets.deleteReturned', { amount: formatMoney(money(pocket.savedCents)) })
+        : t('pockets.deleteWarning'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: async () => {
             setIsDeleting(true);
@@ -84,17 +87,17 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
               router.back();
               notify({
                 kind: 'transaction',
-                title: 'Pocket deleted',
+                title: t('pockets.deletedTitle'),
                 body:
                   pocket.savedCents > 0
-                    ? `${pocket.name} was deleted — ${formatMoney(money(pocket.savedCents))} returned to your wallet`
-                    : `${pocket.name} was deleted`,
+                    ? t('pockets.deletedBodyReturned', { name: pocket.name, amount: formatMoney(money(pocket.savedCents)) })
+                    : t('pockets.deletedBody', { name: pocket.name }),
               });
             } catch (deleteError) {
               setIsDeleting(false);
               Alert.alert(
-                'Could not delete pocket',
-                deleteError instanceof Error ? deleteError.message : 'Please try again.',
+                t('pockets.deleteError'),
+                deleteError instanceof Error ? deleteError.message : t('common.tryAgain'),
               );
             }
           },
@@ -107,7 +110,7 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
     return (
       <ScreenContainer scrollable={false}>
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          Add to {pocket.name}
+          {t('pockets.addTo', { name: pocket.name })}
         </ThemedText>
 
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -115,14 +118,14 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
             ${digits}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            {formatMoney(money(wallet.balanceInCents))} available
+            {t('pockets.available', { amount: formatMoney(money(wallet.balanceInCents)) })}
           </ThemedText>
         </View>
 
         <AmountKeypad onKeyPress={handleKeyPress} />
 
-        <Button label="Add money" onPress={handleAddMoney} disabled={!canAdd} />
-        <Button label="Cancel" variant="ghost" onPress={() => setIsAdding(false)} />
+        <Button label={t('common.add')} onPress={handleAddMoney} disabled={!canAdd} />
+        <Button label={t('common.cancel')} variant="ghost" onPress={() => setIsAdding(false)} />
       </ScreenContainer>
     );
   }
@@ -131,7 +134,7 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
         <Pressable onPress={handleDelete} hitSlop={12} disabled={isDeleting}>
           <Ionicons name="trash-outline" size={22} color={theme.danger} />
@@ -148,7 +151,7 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
         </ThemedText>
         {pocket.targetCents ? (
           <ThemedText type="small" themeColor="textSecondary">
-            of {formatMoney(money(pocket.targetCents))} goal
+            {t('pockets.ofGoal', { amount: formatMoney(money(pocket.targetCents)) })}
           </ThemedText>
         ) : null}
       </Animated.View>
@@ -171,7 +174,7 @@ export function PocketDetailScreen({ pocket }: { pocket: Pocket }) {
       ) : null}
 
       <Animated.View entering={FadeInDown.duration(400).delay(240)}>
-        <Button label="Add money" onPress={() => setIsAdding(true)} />
+        <Button label={t('common.add')} onPress={() => setIsAdding(true)} />
       </Animated.View>
     </ScreenContainer>
   );

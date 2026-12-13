@@ -105,6 +105,7 @@ function RootNavigator() {
             <Stack.Screen name="security" />
             <Stack.Screen name="notifications" />
             <Stack.Screen name="currency" />
+            <Stack.Screen name="language" />
             <Stack.Screen name="personal-info" />
             <Stack.Screen name="view-documents" />
             <Stack.Screen name="help" />

@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, Share, View } from 'react-native';
+import { I18nManager, Pressable, Share, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
@@ -12,10 +12,12 @@ import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney, formatSignedMoney } from '@/types/money';
+import { useCategoryLabels } from '@/features/transactions/components/category-icon';
 import type { Transaction, TransactionStatus } from '@/types/transaction';
 import { formatDayLabel, formatTime } from '@/utils/date';
 
 import { CategoryIcon } from '../components/category-icon';
+import { useTranslation } from '@/hooks/use-translation';
 
 const STATUS_TONE: Record<TransactionStatus, PillTone> = {
   COMPLETED: 'success',
@@ -25,25 +27,35 @@ const STATUS_TONE: Record<TransactionStatus, PillTone> = {
 };
 
 export function TransactionDetailScreen({ transaction }: { transaction: Transaction }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
+
+  const statusLabels = {
+    PENDING: t('status.pending'),
+    COMPLETED: t('status.completed'),
+    FAILED: t('status.failed'),
+    REVERSED: t('status.reversed'),
+  };
+  const statusLabel = statusLabels[transaction.status];
+  const categoryLabels = useCategoryLabels();
 
   const handleShareReceipt = () => {
     const lines = [
       '━━━━━━━━━━━━━━━━━━━━━━',
-      '       NexaPay Receipt       ',
+      `       ${t('txn.receiptTitle')}       `,
       '━━━━━━━━━━━━━━━━━━━━━━',
       `📋 ${transaction.title}`,
-      `💰 Amount: ${formatSignedMoney(transaction.amount)}`,
-      `📅 Date: ${formatDayLabel(transaction.occurredAt)}`,
-      `🕐 Time: ${formatTime(transaction.occurredAt)}`,
-      `🏷️  Category: ${transaction.category}`,
-      `✅ Status: ${transaction.status}`,
+      `💰 ${t('txn.receiptAmount')}: ${formatSignedMoney(transaction.amount)}`,
+      `📅 ${t('txn.date')}: ${formatDayLabel(transaction.occurredAt)}`,
+      `🕐 ${t('txn.time')}: ${formatTime(transaction.occurredAt)}`,
+      `🏷️  ${t('txn.receiptCategory')}: ${categoryLabels[transaction.category]}`,
+      `✅ ${t('txn.receiptStatus')}: ${statusLabel}`,
       `🔑 ID: ${transaction.id}`,
       '━━━━━━━━━━━━━━━━━━━━━━',
-      'Powered by NexaPay',
+      t('txn.poweredBy'),
     ];
-    Share.share({ message: lines.join('\n'), title: 'NexaPay Receipt' });
+    Share.share({ message: lines.join('\n'), title: t('txn.receiptTitle') });
   };
 
   const canSplitBill =
@@ -53,7 +65,7 @@ export function TransactionDetailScreen({ transaction }: { transaction: Transact
     <ScreenContainer edges={['left', 'right']}>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
@@ -62,27 +74,27 @@ export function TransactionDetailScreen({ transaction }: { transaction: Transact
         <ThemedText type="title" style={{ fontSize: 34, lineHeight: 40 }}>
           {formatSignedMoney(transaction.amount)}
         </ThemedText>
-        <Pill label={transaction.status} tone={STATUS_TONE[transaction.status]} />
+        <Pill label={statusLabel} tone={STATUS_TONE[transaction.status]} />
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(160)}>
       <Surface style={{ gap: Spacing.three }}>
-        <DetailRow label="To" value={transaction.title} />
-        {transaction.subtitle ? <DetailRow label="Description" value={transaction.subtitle} /> : null}
+        <DetailRow label={t('txn.to')} value={transaction.title} />
+        {transaction.subtitle ? <DetailRow label={t('txn.description')} value={transaction.subtitle} /> : null}
         <Divider />
-        <DetailRow label="Date" value={formatDayLabel(transaction.occurredAt)} />
-        <DetailRow label="Time" value={formatTime(transaction.occurredAt)} />
+        <DetailRow label={t('txn.date')} value={formatDayLabel(transaction.occurredAt)} />
+        <DetailRow label={t('txn.time')} value={formatTime(transaction.occurredAt)} />
         <Divider />
-        <DetailRow label="Amount" value={formatMoney(transaction.amount)} />
-        <DetailRow label="Transaction ID" value={transaction.id} />
+        <DetailRow label={t('common.amount')} value={formatMoney(transaction.amount)} />
+        <DetailRow label={t('txn.id')} value={transaction.id} />
       </Surface>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(240)}>
-      <Button label="Share receipt" variant="secondary" onPress={handleShareReceipt} />
+      <Button label={t('txn.shareReceipt')} variant="secondary" onPress={handleShareReceipt} />
       {canSplitBill ? (
         <Button
-          label="Split this bill"
+          label={t('txn.splitBill')}
           variant="ghost"
           onPress={() =>
             router.push({
@@ -106,7 +118,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
       <ThemedText type="small" themeColor="textSecondary">
         {label}
       </ThemedText>
-      <ThemedText type="smallBold" style={{ flexShrink: 1, textAlign: 'right' }}>
+      <ThemedText type="smallBold" style={{ flexShrink: 1, textAlign: I18nManager.isRTL ? 'left' : 'right' }}>
         {value}
       </ThemedText>
     </View>

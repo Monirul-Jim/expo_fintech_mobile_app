@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -13,6 +14,7 @@ import { VirtualCardVisual } from '@/features/cards/components/virtual-card';
 import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/hooks/use-translation';
 
 type Stage = 'idle' | 'connecting' | 'added';
 
@@ -24,6 +26,7 @@ const WALLET_ICON = Platform.select<keyof typeof Ionicons.glyphMap>({
 });
 
 export function AddToWalletScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const card = useAppSelector(selectPrimaryCard);
@@ -43,13 +46,13 @@ export function AddToWalletScreen() {
             <Ionicons name="checkmark" size={36} color={theme.success} />
           </IconCircle>
           <ThemedText type="subtitle" style={{ textAlign: 'center' }}>
-            Added to {WALLET_LABEL}
+            {t('wallet.addedTitle', { wallet: WALLET_LABEL })}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            You can now pay with your phone anywhere that accepts contactless payments
+            {t('wallet.addedBody')}
           </ThemedText>
         </View>
-        <Button label="Done" onPress={() => router.back()} />
+        <Button label={t('common.done')} onPress={() => router.back()} />
       </ScreenContainer>
     );
   }
@@ -58,14 +61,14 @@ export function AddToWalletScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">Add to {WALLET_LABEL}</ThemedText>
+        <ThemedText type="subtitle">{t('wallet.title', { wallet: WALLET_LABEL })}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Tap and pay with your phone using {WALLET_LABEL}
+          {t('wallet.hint', { wallet: WALLET_LABEL })}
         </ThemedText>
       </Animated.View>
 
@@ -79,7 +82,7 @@ export function AddToWalletScreen() {
 
       <Animated.View entering={FadeInDown.duration(400).delay(300)}>
         <Button
-          label={`Add to ${WALLET_LABEL}`}
+          label={t('wallet.title', { wallet: WALLET_LABEL })}
           onPress={handleAdd}
           loading={stage === 'connecting'}
           disabled={stage === 'connecting'}

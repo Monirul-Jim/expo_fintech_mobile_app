@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -18,10 +19,13 @@ import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { getAuthErrorMessage, verifyPassword } from '@/services/auth-service';
 import { getMyKycDocuments, type KycDocumentUrls } from '@/services/kyc-service';
+import { useTranslation } from '@/hooks/use-translation';
+import { getActiveLocale } from '@/i18n';
 
 type Stage = 'locked' | 'loading' | 'unlocked';
 
 export function ViewDocumentsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const user = useAppSelector(selectCurrentUser);
@@ -40,7 +44,7 @@ export function ViewDocumentsScreen() {
       await verifyPassword(user.email, password);
       const result = await getMyKycDocuments(user.id);
       if (!result) {
-        setError('No verification documents found on your account.');
+        setError(t('docs.none'));
         setStage('locked');
         return;
       }
@@ -56,7 +60,7 @@ export function ViewDocumentsScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
@@ -66,10 +70,10 @@ export function ViewDocumentsScreen() {
             <Ionicons name="document-lock-outline" size={24} color={theme.primary} />
           </IconCircle>
           <ThemedText type="title" style={{ fontSize: 28, lineHeight: 34 }}>
-            My verification documents
+            {t('docs.title')}
           </ThemedText>
           <ThemedText type="default" themeColor="textSecondary">
-            These are private. Confirm your password to view them.
+            {t('docs.private')}
           </ThemedText>
         </View>
       </Animated.View>
@@ -78,7 +82,7 @@ export function ViewDocumentsScreen() {
       {stage !== 'unlocked' ? (
         <View style={{ gap: Spacing.three }}>
           <TextField
-            label="Password"
+            label={t('login.password')}
             placeholder="••••••••"
             secureTextEntry={!showPassword}
             value={password}
@@ -95,7 +99,7 @@ export function ViewDocumentsScreen() {
             }
           />
           <Button
-            label="Unlock documents"
+            label={t('docs.unlock')}
             onPress={unlock}
             loading={stage === 'loading'}
             disabled={password.length === 0}
@@ -110,21 +114,22 @@ export function ViewDocumentsScreen() {
 }
 
 function DocumentGallery({ documents }: { documents: KycDocumentUrls }) {
+  const { t } = useTranslation();
   const items: { title: string; url: string }[] = [
     { title: 'ID document', url: documents.documentUrl },
-    { title: 'Face scan — center', url: documents.faceCenterUrl },
-    { title: 'Face scan — left', url: documents.faceLeftUrl },
-    { title: 'Face scan — right', url: documents.faceRightUrl },
+    { title: t('docs.faceCenter'), url: documents.faceCenterUrl },
+    { title: t('docs.faceLeft'), url: documents.faceLeftUrl },
+    { title: t('docs.faceRight'), url: documents.faceRightUrl },
   ];
 
   return (
     <View style={{ gap: Spacing.three }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <ThemedText type="smallBold" themeColor="textSecondary">
-          Submitted {new Date(documents.submittedAt).toLocaleDateString()}
+          {t('docs.submittedOn', { date: new Date(documents.submittedAt).toLocaleDateString(getActiveLocale()) })}
         </ThemedText>
         <Pill
-          label={documents.status === 'approved' ? 'Approved' : 'Submitted'}
+          label={documents.status === 'approved' ? t('docs.approved') : t('docs.submitted')}
           tone={documents.status === 'approved' ? 'success' : 'primary'}
         />
       </View>
@@ -141,7 +146,7 @@ function DocumentGallery({ documents }: { documents: KycDocumentUrls }) {
       </View>
 
       <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-        Links expire in 5 minutes for your security.
+        {t('docs.expire')}
       </ThemedText>
     </View>
   );

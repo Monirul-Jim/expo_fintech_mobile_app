@@ -19,8 +19,10 @@ import { selectWallet } from '@/redux/feature/walletSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { findAccountsByNumber, type AccountLookupResult } from '@/services/account-directory-service';
 import { listSavedRecipients, saveRecipient, unsaveRecipient } from '@/services/saved-recipient-service';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function SelectRecipientScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const user = useAppSelector(selectCurrentUser);
@@ -60,7 +62,7 @@ export function SelectRecipientScreen() {
           if (!isCancelled) setResults(accounts);
         })
         .catch((searchError) => {
-          if (!isCancelled) setError(searchError instanceof Error ? searchError.message : 'Search failed.');
+          if (!isCancelled) setError(searchError instanceof Error ? searchError.message : t('send.searchFailed'));
         })
         .finally(() => {
           if (!isCancelled) setIsSearching(false);
@@ -126,11 +128,11 @@ export function SelectRecipientScreen() {
         ListHeaderComponent={
           <View style={{ gap: Spacing.four, paddingBottom: Spacing.three }}>
             <Animated.View entering={FadeInDown.duration(400).delay(0)}>
-              <ThemedText type="subtitle">Send money</ThemedText>
+              <ThemedText type="subtitle">{t('send.title')}</ThemedText>
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(400).delay(60)}>
             <TextField
-              placeholder="Enter recipient's account number"
+              placeholder={t('send.recipientPlaceholder')}
               value={query}
               onChangeText={setQuery}
               keyboardType="number-pad"
@@ -138,11 +140,11 @@ export function SelectRecipientScreen() {
               leftAccessory={<Ionicons name="search-outline" size={18} color={theme.textSecondary} />}
               rightAccessory={isSearching ? <ActivityIndicator size="small" color={theme.textSecondary} /> : undefined}
               error={displayedError ?? undefined}
-              helperText={displayedError ? undefined : "Ask them for their NexaPay account number"}
+              helperText={displayedError ? undefined : t('send.recipientHelper')}
             />
             {isBrowsingSaved && savedRecipients.length > 0 ? (
               <ThemedText type="smallBold" themeColor="textSecondary">
-                Saved
+                {t('send.saved')}
               </ThemedText>
             ) : null}
             </Animated.View>
@@ -152,14 +154,14 @@ export function SelectRecipientScreen() {
           isBrowsingSaved ? (
             <EmptyState
               icon={<Ionicons name="bookmark-outline" size={32} color={theme.textSecondary} />}
-              title="No saved recipients yet"
-              description="Search an account number and tap the bookmark to save it for next time"
+              title={t('send.noSavedTitle')}
+              description={t('send.noSavedDesc')}
             />
           ) : trimmedQuery && !isSearching && !displayedError ? (
             <EmptyState
               icon={<Ionicons name="person-remove-outline" size={32} color={theme.textSecondary} />}
-              title="No account found"
-              description="Double-check the account number and try again"
+              title={t('send.noAccountTitle')}
+              description={t('send.noAccountDesc')}
             />
           ) : null
         }

@@ -7,10 +7,12 @@ import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { AmountKeypad } from '@/features/send-money/components/amount-keypad';
+import { useTranslation } from '@/hooks/use-translation';
 
 const MAX_DIGITS = 8;
 
 export function TopUpAmountScreen({ sourceId }: { sourceId: string }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [digits, setDigits] = useState('0');
 
@@ -41,7 +43,7 @@ export function TopUpAmountScreen({ sourceId }: { sourceId: string }) {
     <ScreenContainer scrollable={false}>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          How much do you want to add?
+          {t('topup.howMuch')}
         </ThemedText>
       </Animated.View>
 
@@ -56,7 +58,7 @@ export function TopUpAmountScreen({ sourceId }: { sourceId: string }) {
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(240)}>
-        <Button label="Continue" onPress={handleContinue} disabled={!canContinue} />
+        <Button label={t('common.continue')} onPress={handleContinue} disabled={!canContinue} />
       </Animated.View>
     </ScreenContainer>
   );

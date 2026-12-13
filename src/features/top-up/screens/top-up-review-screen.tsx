@@ -16,6 +16,7 @@ import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { topUpWallet } from '@/services/wallet-service';
 import { formatMoney, money } from '@/types/money';
+import { useTranslation } from '@/hooks/use-translation';
 
 export type TopUpReviewScreenProps = {
   sourceId: string;
@@ -23,6 +24,7 @@ export type TopUpReviewScreenProps = {
 };
 
 export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreenProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
@@ -36,8 +38,8 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
   const sourceLabel = bankAccount
     ? `${bankAccount.bankName} •••• ${bankAccount.accountLast4}`
     : card.id === sourceId
-      ? `${card.network} card •••• ${card.last4}`
-      : 'Funding source';
+      ? `${t('topup.cardTitle', { network: card.network })} •••• ${card.last4}`
+      : t('topup.source');
 
   const handleConfirm = async () => {
     if (!user) return;
@@ -49,7 +51,7 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
       dispatch(credit(amountInCents));
       router.replace({ pathname: '/top-up/success', params: { amountInCents: String(amountInCents) } });
     } catch (topUpError) {
-      setError(topUpError instanceof Error ? topUpError.message : 'Could not add money.');
+      setError(topUpError instanceof Error ? topUpError.message : t('topup.error'));
       setIsSubmitting(false);
     }
   };
@@ -57,7 +59,7 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
   return (
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
-        <ThemedText type="subtitle">Review top up</ThemedText>
+        <ThemedText type="subtitle">{t('topup.reviewTitle')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(80)} style={{ alignItems: 'center', gap: Spacing.two }}>
@@ -68,11 +70,11 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
 
       <Animated.View entering={FadeInDown.duration(400).delay(160)}>
       <Surface style={{ gap: Spacing.three }}>
-        <DetailRow label="From" value={sourceLabel} />
+        <DetailRow label={t('topup.from')} value={sourceLabel} />
         <Divider />
-        <DetailRow label="Amount" value={formatMoney(amount)} />
+        <DetailRow label={t('common.amount')} value={formatMoney(amount)} />
         <Divider />
-        <DetailRow label="Fee" value="Free" />
+        <DetailRow label={t('common.fee')} value={t('common.free')} />
       </Surface>
       </Animated.View>
 
@@ -83,7 +85,7 @@ export function TopUpReviewScreen({ sourceId, amountInCents }: TopUpReviewScreen
       ) : null}
 
       <Animated.View entering={FadeInDown.duration(400).delay(260)}>
-        <Button label="Confirm" onPress={handleConfirm} loading={isSubmitting} disabled={isSubmitting} />
+        <Button label={t('common.confirm')} onPress={handleConfirm} loading={isSubmitting} disabled={isSubmitting} />
       </Animated.View>
     </ScreenContainer>
   );

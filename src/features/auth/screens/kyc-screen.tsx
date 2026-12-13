@@ -17,18 +17,21 @@ import { completeOnboarding, selectCurrentUser } from '@/redux/feature/authSlice
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { getAuthErrorMessage, markKycCompleted } from '@/services/auth-service';
 import { submitKycVerification, type FaceCaptures } from '@/services/kyc-service';
+import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/i18n';
 
 type Stage = 'intro' | 'document' | 'face' | 'submitting' | 'approved' | 'error';
 
-const INTRO_STEPS: { title: string; subtitle: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { title: 'Confirm personal details', subtitle: 'Name and email from your account', icon: 'person-outline' },
-  { title: 'Scan your ID document', subtitle: 'Passport, NID, or driver’s license', icon: 'card-outline' },
-  { title: 'Face verification scan', subtitle: 'A quick guided liveness check', icon: 'camera-outline' },
+const INTRO_STEPS: { title: TranslationKey; subtitle: TranslationKey; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { title: 'kyc.step1', subtitle: 'kyc.step1Hint', icon: 'person-outline' },
+  { title: 'kyc.step2', subtitle: 'kyc.step2Hint', icon: 'card-outline' },
+  { title: 'kyc.step3', subtitle: 'kyc.step3Hint', icon: 'camera-outline' },
 ];
 
 const VERIFIED_ITEMS = ['Personal details confirmed', 'ID document verified', 'Face verification passed'];
 
 export function KycScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -55,7 +58,7 @@ export function KycScreen() {
     return (
       <ScreenContainer scrollable={false}>
         <ThemedText type="subtitle" style={{ fontSize: 24, lineHeight: 30 }}>
-          Scan your ID document
+          {t('kyc.step2')}
         </ThemedText>
         <KycDocumentCapture
           onCaptured={(uri) => {
@@ -71,7 +74,7 @@ export function KycScreen() {
     return (
       <ScreenContainer scrollable={false}>
         <ThemedText type="subtitle" style={{ fontSize: 24, lineHeight: 30 }}>
-          Face verification
+          {t('kyc.faceTitle')}
         </ThemedText>
         <KycFaceCapture onCaptured={submit} />
       </ScreenContainer>
@@ -85,9 +88,9 @@ export function KycScreen() {
           <IconCircle size={72} backgroundColor="primaryMuted">
             <Ionicons name="hourglass-outline" size={32} color={theme.primary} />
           </IconCircle>
-          <ThemedText type="subtitle">Verifying your identity…</ThemedText>
+          <ThemedText type="subtitle">{t('kyc.verifying')}</ThemedText>
           <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            Uploading your documents securely
+            {t('kyc.uploading')}
           </ThemedText>
         </View>
       </ScreenContainer>
@@ -101,12 +104,12 @@ export function KycScreen() {
           <IconCircle size={72} backgroundColor="dangerMuted">
             <Ionicons name="close" size={36} color={theme.danger} />
           </IconCircle>
-          <ThemedText type="subtitle">Verification failed</ThemedText>
+          <ThemedText type="subtitle">{t('kyc.failed')}</ThemedText>
           <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
             {submitError}
           </ThemedText>
         </View>
-        <Button label="Try again" onPress={() => setStage('document')} />
+        <Button label={t('kyc.tryAgain')} onPress={() => setStage('document')} />
       </ScreenContainer>
     );
   }
@@ -119,9 +122,9 @@ export function KycScreen() {
             <IconCircle size={72} backgroundColor="successMuted">
               <Ionicons name="checkmark" size={36} color={theme.success} />
             </IconCircle>
-            <ThemedText type="subtitle">You&apos;re verified!</ThemedText>
+            <ThemedText type="subtitle">{t('kyc.verified')}</ThemedText>
             <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-              Your NexaPay wallet is ready to use
+              {t('kyc.walletReady')}
             </ThemedText>
           </Animated.View>
 
@@ -148,7 +151,7 @@ export function KycScreen() {
         </View>
 
         <Button
-          label="Continue to home"
+          label={t('kyc.toHome')}
           onPress={() => {
             dispatch(completeOnboarding());
             router.replace('/(app)');
@@ -162,10 +165,10 @@ export function KycScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)} style={{ gap: Spacing.one }}>
         <ThemedText type="title" style={{ fontSize: 32, lineHeight: 38 }}>
-          Verify your identity
+          {t('kyc.verifyTitle')}
         </ThemedText>
         <ThemedText type="default" themeColor="textSecondary">
-          A few quick steps to finish setting up your wallet
+          {t('kyc.verifyHint')}
         </ThemedText>
       </Animated.View>
 
@@ -195,7 +198,7 @@ export function KycScreen() {
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(260)}>
-        <Button label="Start verification" onPress={() => setStage('document')} />
+        <Button label={t('kyc.start')} onPress={() => setStage('document')} />
       </Animated.View>
     </ScreenContainer>
   );

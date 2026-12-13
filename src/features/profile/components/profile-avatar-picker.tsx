@@ -11,8 +11,10 @@ import { useTheme } from '@/hooks/use-theme';
 import { selectCurrentUser, updateUser } from '@/redux/feature/authSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { pickAvatarFromCamera, pickAvatarFromLibrary, uploadAvatar } from '@/services/avatar-service';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function ProfileAvatarPicker() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
@@ -33,7 +35,7 @@ export function ProfileAvatarPicker() {
       const avatarUrl = await uploadAvatar(user.id, uri);
       dispatch(updateUser({ avatarUrl }));
     } catch (pickError) {
-      setError(pickError instanceof Error ? pickError.message : 'Could not update your photo.');
+      setError(pickError instanceof Error ? pickError.message : t('avatar.error'));
     } finally {
       setIsUploading(false);
     }
@@ -42,7 +44,7 @@ export function ProfileAvatarPicker() {
   return (
     <View style={{ alignItems: 'center' }}>
       <Pressable onPress={() => setIsMenuOpen(true)} disabled={isUploading} style={styles.avatarWrap}>
-        <Avatar name={user?.fullName ?? 'NexaPay Member'} imageUrl={user?.avatarUrl} size={72} />
+        <Avatar name={user?.fullName ?? t('profile.memberFallback')} imageUrl={user?.avatarUrl} size={72} />
         <View style={[styles.editBadge, { backgroundColor: theme.primary, borderColor: theme.background }]}>
           {isUploading ? (
             <ActivityIndicator size="small" color={theme.onPrimary} />
@@ -63,16 +65,16 @@ export function ProfileAvatarPicker() {
           <Pressable onPress={(event) => event.stopPropagation()} style={styles.sheetWrap}>
             <Surface style={[styles.sheet, { backgroundColor: theme.surface }]}>
               <ThemedText type="smallBold" style={{ textAlign: 'center' }}>
-                Update profile photo
+                {t('avatar.update')}
               </ThemedText>
 
-              <SheetOption icon="camera-outline" label="Take photo" onPress={() => handlePick('camera')} />
+              <SheetOption icon="camera-outline" label={t('avatar.take')} onPress={() => handlePick('camera')} />
               <Divider />
-              <SheetOption icon="images-outline" label="Choose from gallery" onPress={() => handlePick('library')} />
+              <SheetOption icon="images-outline" label={t('avatar.gallery')} onPress={() => handlePick('library')} />
               <Divider />
               <SheetOption
                 icon="close-outline"
-                label="Cancel"
+                label={t('common.cancel')}
                 tone="danger"
                 onPress={() => setIsMenuOpen(false)}
               />
@@ -117,7 +119,7 @@ const styles = StyleSheet.create({
   },
   editBadge: {
     position: 'absolute',
-    right: -2,
+    end: -2,
     bottom: -2,
     width: 26,
     height: 26,

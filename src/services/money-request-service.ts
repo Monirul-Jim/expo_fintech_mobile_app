@@ -1,3 +1,4 @@
+import { translateActive } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 export type MoneyRequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';
@@ -29,7 +30,7 @@ export async function listMyMoneyRequests(): Promise<MoneyRequest[]> {
   return (data as MoneyRequestRow[]).map((row) => ({
     id: row.id,
     direction: row.direction,
-    counterpartyName: row.counterparty_name ?? 'a NexaPay user',
+    counterpartyName: row.counterparty_name ?? translateActive('activity.counterparty'),
     amountCents: row.amount_cents,
     note: row.note,
     status: row.status,

@@ -3,6 +3,8 @@ import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { ThemedText } from "@/components/themed-text";
 import { Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { useTranslation } from "@/hooks/use-translation";
+import { translateIfKey } from "@/i18n";
 
 export type TextFieldProps = TextInputProps & {
   label?: string;
@@ -28,6 +30,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
     ref,
   ) {
     const theme = useTheme();
+    const { language } = useTranslation();
     const [isFocused, setIsFocused] = useState(false);
 
     const borderColor = error
@@ -70,7 +73,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(
 
         {error ? (
           <ThemedText type="small" themeColor="danger" style={styles.helper}>
-            {error}
+            {translateIfKey(language, error)}
           </ThemedText>
         ) : helperText ? (
           <ThemedText
@@ -91,7 +94,7 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   label: {
-    marginLeft: Spacing.half,
+    marginStart: Spacing.half,
   },
   inputRow: {
     flexDirection: "row",
@@ -107,6 +110,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   helper: {
-    marginLeft: Spacing.half,
+    marginStart: Spacing.half,
   },
 });

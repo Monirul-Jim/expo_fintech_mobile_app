@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { ListRow } from '@/components/ui/list-row';
 import { ScreenContainer } from '@/components/ui/screen-container';
@@ -15,11 +16,14 @@ import { useTheme } from '@/hooks/use-theme';
 import { selectPreferences, setCurrency } from '@/redux/feature/preferencesSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDisplayCurrency } from '@/services/preferences-storage';
+import type { TranslationKey } from '@/i18n';
 import { convertMoney, formatMoney, money, type CurrencyCode } from '@/types/money';
+import { useTranslation } from '@/hooks/use-translation';
 
 const CURRENCIES: CurrencyCode[] = ['USD', 'EUR', 'GBP'];
 
 export function CurrencyScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -43,17 +47,17 @@ export function CurrencyScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">Currency & region</ThemedText>
+        <ThemedText type="subtitle">{t('currency.title')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(140)}>
       <View style={{ gap: Spacing.two }}>
-        <ThemedText type="smallBold">Display currency</ThemedText>
+        <ThemedText type="smallBold">{t('currency.display')}</ThemedText>
         <Surface padded={false} style={{ paddingHorizontal: Spacing.three }}>
           {CURRENCIES.map((code) => (
             <ListRow
@@ -71,7 +75,7 @@ export function CurrencyScreen() {
                   <ThemedText type="smallBold">{code}</ThemedText>
                 </View>
               }
-              title={CURRENCY_LABELS[code]}
+              title={t(CURRENCY_LABEL_KEYS[code])}
               onPress={() => handleSelectCurrency(code)}
               trailing={
                 currency === code ? (
@@ -86,10 +90,10 @@ export function CurrencyScreen() {
 
       <Animated.View entering={FadeInDown.duration(400).delay(240)}>
       <View style={{ gap: Spacing.two }}>
-        <ThemedText type="smallBold">Currency converter</ThemedText>
+        <ThemedText type="smallBold">{t('currency.converter')}</ThemedText>
         <Surface style={{ gap: Spacing.three }}>
           <TextField
-            label="Amount"
+            label={t('common.amount')}
             value={amountText}
             onChangeText={setAmountText}
             keyboardType="decimal-pad"
@@ -97,11 +101,11 @@ export function CurrencyScreen() {
 
           <View style={{ flexDirection: 'row', gap: Spacing.three }}>
             <CurrencyToggle
-              label="From"
+              label={t('currency.from')}
               value={fromCurrency}
               onChange={setFromCurrency}
             />
-            <CurrencyToggle label="To" value={toCurrency} onChange={setToCurrency} />
+            <CurrencyToggle label={t('currency.to')} value={toCurrency} onChange={setToCurrency} />
           </View>
 
           <View style={{ alignItems: 'center', paddingTop: Spacing.two }}>
@@ -116,10 +120,10 @@ export function CurrencyScreen() {
   );
 }
 
-const CURRENCY_LABELS: Record<CurrencyCode, string> = {
-  USD: 'US Dollar',
-  EUR: 'Euro',
-  GBP: 'British Pound',
+const CURRENCY_LABEL_KEYS: Record<CurrencyCode, TranslationKey> = {
+  USD: 'currency.usd',
+  EUR: 'currency.eur',
+  GBP: 'currency.gbp',
 };
 
 function CurrencyToggle({

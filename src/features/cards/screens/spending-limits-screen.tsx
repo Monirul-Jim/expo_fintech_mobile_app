@@ -4,37 +4,41 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import type { TranslationKey } from '@/i18n';
 import { selectCurrentUser } from '@/redux/feature/authSlice';
 import { useAppSelector } from '@/redux/hooks';
 import { getSpendingLimits, setSpendingLimits } from '@/services/spending-limit-service';
 import { formatMoney, money } from '@/types/money';
+import { useTranslation } from '@/hooks/use-translation';
 
 type LimitKey = 'daily' | 'monthly';
 
 const PRESETS_IN_DOLLARS = [500, 1000, 2500, 5000];
 
-const LIMIT_CONFIG: { key: LimitKey; title: string; subtitle: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+const LIMIT_CONFIG: { key: LimitKey; titleKey: TranslationKey; subtitleKey: TranslationKey; icon: keyof typeof Ionicons.glyphMap }[] = [
   {
     key: 'daily',
-    title: 'Daily spending limit',
-    subtitle: 'Total sent per day (Send Money + Pay)',
+    titleKey: 'limits.dailyTitle',
+    subtitleKey: 'limits.dailyHint',
     icon: 'today-outline',
   },
   {
     key: 'monthly',
-    title: 'Monthly spending limit',
-    subtitle: 'Total sent per calendar month',
+    titleKey: 'limits.monthlyTitle',
+    subtitleKey: 'limits.monthlyHint',
     icon: 'calendar-outline',
   },
 ];
 
 export function SpendingLimitsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const user = useAppSelector(selectCurrentUser);
@@ -76,7 +80,7 @@ export function SpendingLimitsScreen() {
       });
       setSaved(true);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Could not save your limits.');
+      setError(saveError instanceof Error ? saveError.message : t('limits.saveError'));
     } finally {
       setIsSaving(false);
     }
@@ -96,14 +100,14 @@ export function SpendingLimitsScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">Spending limits</ThemedText>
+        <ThemedText type="subtitle">{t('cards.spendingLimits')}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Applies to Send Money and Pay — both count against the same limit
+          {t('limits.hint')}
         </ThemedText>
       </Animated.View>
 
@@ -115,16 +119,16 @@ export function SpendingLimitsScreen() {
             <View style={styles.header}>
               <Ionicons name={config.icon} size={18} color={theme.textSecondary} />
               <View style={{ flex: 1 }}>
-                <ThemedText type="smallBold">{config.title}</ThemedText>
+                <ThemedText type="smallBold">{t(config.titleKey)}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  {config.subtitle}
+                  {t(config.subtitleKey)}
                 </ThemedText>
               </View>
             </View>
 
             <Surface style={{ gap: Spacing.two }}>
               <ThemedText type="title" style={{ fontSize: 26, lineHeight: 32 }}>
-                {value !== null ? formatMoney(money(value * 100)) : 'No limit'}
+                {value !== null ? formatMoney(money(value * 100)) : t('limits.none')}
               </ThemedText>
               <View style={styles.chipRow}>
                 {PRESETS_IN_DOLLARS.map((preset) => {
@@ -160,11 +164,11 @@ export function SpendingLimitsScreen() {
         </ThemedText>
       ) : saved ? (
         <ThemedText type="small" themeColor="success">
-          Limits updated
+          {t('limits.updated')}
         </ThemedText>
       ) : null}
 
-      <Button label="Save limits" onPress={handleSave} loading={isSaving} />
+      <Button label={t('limits.save')} onPress={handleSave} loading={isSaving} />
       </Animated.View>
     </ScreenContainer>
   );

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Linking, Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Collapsible } from '@/components/ui/collapsible';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -11,27 +12,18 @@ import { ScreenContainer } from '@/components/ui/screen-container';
 import { Surface } from '@/components/ui/surface';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import type { TranslationKey } from '@/i18n';
+import { useTranslation } from '@/hooks/use-translation';
 
-const FAQS = [
-  {
-    question: 'How do I send money?',
-    answer: 'Tap Send on the Home tab, choose a recipient, enter an amount, and confirm.',
-  },
-  {
-    question: 'Is my money insured?',
-    answer: 'This is a demo app — no real funds are held or transferred.',
-  },
-  {
-    question: 'How do I freeze my card?',
-    answer: 'Go to the Cards tab and toggle "Freeze card" to instantly block new transactions.',
-  },
-  {
-    question: 'How do I enable biometric unlock?',
-    answer: 'Go to Profile > Security and turn on biometric unlock.',
-  },
+const FAQS: { question: TranslationKey; answer: TranslationKey }[] = [
+  { question: 'help.q1', answer: 'help.a1' },
+  { question: 'help.q2', answer: 'help.a2' },
+  { question: 'help.q3', answer: 'help.a3' },
+  { question: 'help.q4', answer: 'help.a4' },
 ];
 
 export function HelpScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
 
@@ -39,19 +31,19 @@ export function HelpScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">Help & support</ThemedText>
+        <ThemedText type="subtitle">{t('help.title')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(140)}>
       <View style={{ gap: Spacing.three }}>
         {FAQS.map((faq) => (
-          <Collapsible key={faq.question} title={faq.question}>
-            <ThemedText type="small">{faq.answer}</ThemedText>
+          <Collapsible key={faq.question} title={t(faq.question)}>
+            <ThemedText type="small">{t(faq.answer)}</ThemedText>
           </Collapsible>
         ))}
       </View>
@@ -65,9 +57,9 @@ export function HelpScreen() {
               <Ionicons name="sparkles-outline" size={20} color={theme.primary} />
             </IconCircle>
           }
-          title="Chat with AI Assistant"
-          subtitle="Get instant help from our AI"
-          trailing={<Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />}
+          title={t('help.chat')}
+          subtitle={t('help.chatHint')}
+          trailing={<DirectionalIcon name="chevron-forward" size={18} color={theme.textSecondary} />}
           onPress={() => router.push('/support-chat' as never)}
         />
         <ListRow
@@ -76,7 +68,7 @@ export function HelpScreen() {
               <Ionicons name="mail-outline" size={20} color={theme.primary} />
             </IconCircle>
           }
-          title="Email support"
+          title={t('help.email')}
           subtitle="support@nexapay.app"
           onPress={() => Linking.openURL('mailto:support@nexapay.app')}
         />
@@ -86,7 +78,7 @@ export function HelpScreen() {
               <Ionicons name="call-outline" size={20} color={theme.primary} />
             </IconCircle>
           }
-          title="Call us"
+          title={t('help.call')}
           subtitle="+1 (800) 555-0199"
           onPress={() => Linking.openURL('tel:+18005550199')}
         />

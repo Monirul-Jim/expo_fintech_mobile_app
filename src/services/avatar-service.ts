@@ -2,6 +2,7 @@ import { decode } from 'base64-arraybuffer';
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 
+import { translateActive } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 async function launchPicker(source: 'camera' | 'library') {
@@ -13,8 +14,8 @@ async function launchPicker(source: 'camera' | 'library') {
   if (!permission.granted) {
     throw new Error(
       source === 'camera'
-        ? 'Camera access is needed to take a profile photo.'
-        : 'Photo library access is needed to choose a profile photo.',
+        ? translateActive('avatar.cameraPermission')
+        : translateActive('avatar.libraryPermission'),
     );
   }
 

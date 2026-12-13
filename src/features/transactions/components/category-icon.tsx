@@ -4,6 +4,7 @@ import { IconCircle } from '@/components/ui/icon-circle';
 import type { ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { TransactionCategory } from '@/types/transaction';
+import { useTranslation } from '@/hooks/use-translation';
 
 const CATEGORY_META: Record<
   TransactionCategory,
@@ -19,16 +20,20 @@ const CATEGORY_META: Record<
   OTHER: { icon: 'ellipsis-horizontal', background: 'backgroundElement' },
 };
 
-export const CATEGORY_LABELS: Record<TransactionCategory, string> = {
-  TRANSFER: 'Transfers',
-  SHOPPING: 'Shopping',
-  FOOD: 'Food & drink',
-  TRANSPORT: 'Transport',
-  ENTERTAINMENT: 'Entertainment',
-  INCOME: 'Income',
-  BILLS: 'Bills',
-  OTHER: 'Other',
-};
+/** Category names in the user's language. */
+export function useCategoryLabels(): Record<TransactionCategory, string> {
+  const { t } = useTranslation();
+  return {
+    TRANSFER: t('category.transfer'),
+    SHOPPING: t('category.shopping'),
+    FOOD: t('category.food'),
+    TRANSPORT: t('category.transport'),
+    ENTERTAINMENT: t('category.entertainment'),
+    INCOME: t('category.income'),
+    BILLS: t('category.bills'),
+    OTHER: t('category.other'),
+  };
+}
 
 export function CategoryIcon({ category }: { category: TransactionCategory }) {
   const theme = useTheme();

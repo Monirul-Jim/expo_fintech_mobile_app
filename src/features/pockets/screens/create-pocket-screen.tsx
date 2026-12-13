@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -17,6 +18,7 @@ import { addPocket } from '@/redux/feature/pocketsSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { createPocket } from '@/services/pocket-service';
 import type { Pocket } from '@/types/pocket';
+import { useTranslation } from '@/hooks/use-translation';
 
 const ICON_OPTIONS: { icon: keyof typeof Ionicons.glyphMap; color: Pocket['color'] }[] = [
   { icon: 'airplane-outline', color: 'primary' },
@@ -28,6 +30,7 @@ const ICON_OPTIONS: { icon: keyof typeof Ionicons.glyphMap; color: Pocket['color
 ];
 
 export function CreatePocketScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -59,11 +62,11 @@ export function CreatePocketScreen() {
       router.back();
       notify({
         kind: 'transaction',
-        title: 'Pocket created',
-        body: `You created a new pocket called ${pocket.name}`,
+        title: t('pockets.createdTitle'),
+        body: t('pockets.createdBody', { name: pocket.name }),
       });
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : 'Could not create this pocket.');
+      setError(createError instanceof Error ? createError.message : t('pockets.createError'));
       setIsCreating(false);
     }
   };
@@ -72,18 +75,18 @@ export function CreatePocketScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">New pocket</ThemedText>
+        <ThemedText type="subtitle">{t('pockets.new')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(140)}>
-      <TextField label="Name" placeholder="e.g. New laptop" value={name} onChangeText={setName} />
+      <TextField label={t('pockets.name')} placeholder={t('pockets.namePlaceholder')} value={name} onChangeText={setName} />
       <TextField
-        label="Savings goal (optional)"
+        label={t('pockets.goal')}
         placeholder="1000"
         value={goal}
         onChangeText={setGoal}
@@ -91,7 +94,7 @@ export function CreatePocketScreen() {
       />
 
       <View style={{ gap: Spacing.two }}>
-        <ThemedText type="smallBold">Choose an icon</ThemedText>
+        <ThemedText type="smallBold">{t('pockets.chooseIcon')}</ThemedText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three }}>
           {ICON_OPTIONS.map((option, index) => {
             const active = selected === index;
@@ -115,7 +118,7 @@ export function CreatePocketScreen() {
             {error}
           </ThemedText>
         ) : null}
-        <Button label="Create pocket" onPress={handleCreate} loading={isCreating} disabled={!canCreate} />
+        <Button label={t('pockets.create')} onPress={handleCreate} loading={isCreating} disabled={!canCreate} />
       </Animated.View>
     </ScreenContainer>
   );

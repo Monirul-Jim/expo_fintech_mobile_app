@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
@@ -14,8 +15,10 @@ import { TextField } from '@/components/ui/text-field';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney, money } from '@/types/money';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function SplitBillScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const params = useLocalSearchParams<{ prefillAmount?: string; prefillDescription?: string }>();
@@ -35,7 +38,12 @@ export function SplitBillScreen() {
 
   const summary =
     totalCents > 0
-      ? `Split: ${description || 'Bill'}\nTotal: ${formatMoney(money(totalCents))}\n${people} people × ${formatMoney(money(perPersonCents))} each`
+      ? t('split.summary', {
+          description: description || t('split.bill'),
+          total: formatMoney(money(totalCents)),
+          people,
+          each: formatMoney(money(perPersonCents)),
+        })
       : '';
 
   const handleCopy = async () => {
@@ -47,24 +55,24 @@ export function SplitBillScreen() {
 
   const handleShare = () => {
     if (!summary) return;
-    Share.share({ message: summary, title: 'Bill Split' });
+    Share.share({ message: summary, title: t('split.shareTitle') });
   };
 
   return (
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)}>
-        <ThemedText type="subtitle">Split Bill</ThemedText>
+        <ThemedText type="subtitle">{t('split.title')}</ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(120)}>
       <TextField
-        label="Total amount ($)"
+        label={t('split.total')}
         placeholder="0.00"
         value={amountText}
         onChangeText={setAmountText}
@@ -72,8 +80,8 @@ export function SplitBillScreen() {
       />
 
       <TextField
-        label="What is it for?"
-        placeholder="e.g. Dinner, Vacation"
+        label={t('split.what')}
+        placeholder={t('split.whatPlaceholder')}
         value={description}
         onChangeText={setDescription}
       />
@@ -82,7 +90,7 @@ export function SplitBillScreen() {
 
       <Animated.View entering={FadeInDown.duration(400).delay(200)}>
       <View style={{ gap: Spacing.two }}>
-        <ThemedText type="smallBold">Number of people</ThemedText>
+        <ThemedText type="smallBold">{t('split.people')}</ThemedText>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
           <Pressable
             onPress={() => setPeople((p) => Math.max(2, p - 1))}
@@ -119,12 +127,12 @@ export function SplitBillScreen() {
       {totalCents > 0 ? (
         <Surface style={{ gap: Spacing.three }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <ThemedText type="small" themeColor="textSecondary">Total</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">{t('split.totalLabel')}</ThemedText>
             <ThemedText type="smallBold">{formatMoney(money(totalCents))}</ThemedText>
           </View>
           <Divider />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <ThemedText type="small" themeColor="textSecondary">Each person pays</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">{t('split.each')}</ThemedText>
             <ThemedText type="smallBold" style={{ color: theme.primary, fontSize: 18 }}>
               {formatMoney(money(perPersonCents))}
             </ThemedText>
@@ -132,7 +140,7 @@ export function SplitBillScreen() {
           <Divider />
           {Array.from({ length: people }, (_, i) => (
             <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <ThemedText type="small" themeColor="textSecondary">Person {i + 1}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">{t('split.person', { n: i + 1 })}</ThemedText>
               <ThemedText type="small">{formatMoney(money(perPersonCents))}</ThemedText>
             </View>
           ))}
@@ -142,12 +150,12 @@ export function SplitBillScreen() {
 
       <Animated.View entering={FadeInDown.duration(400).delay(360)}>
         <Button
-          label={copied ? 'Copied!' : 'Copy summary'}
+          label={copied ? t('split.copied') : t('split.copy')}
           variant="secondary"
           onPress={handleCopy}
           disabled={!summary}
         />
-        <Button label="Share split" variant="ghost" onPress={handleShare} disabled={!summary} />
+        <Button label={t('split.share')} variant="ghost" onPress={handleShare} disabled={!summary} />
       </Animated.View>
     </ScreenContainer>
   );

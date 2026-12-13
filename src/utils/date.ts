@@ -1,13 +1,15 @@
+import { getActiveLocale, translateActive } from '@/i18n';
+
 export function formatDayLabel(iso: string): string {
   const date = new Date(iso);
   const today = new Date();
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
 
-  if (isSameDay(date, today)) return 'Today';
-  if (isSameDay(date, yesterday)) return 'Yesterday';
+  if (isSameDay(date, today)) return translateActive('common.today');
+  if (isSameDay(date, yesterday)) return translateActive('common.yesterday');
 
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(getActiveLocale(), {
     month: 'long',
     day: 'numeric',
     year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
@@ -15,7 +17,7 @@ export function formatDayLabel(iso: string): string {
 }
 
 export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString(undefined, {
+  return new Date(iso).toLocaleTimeString(getActiveLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   });

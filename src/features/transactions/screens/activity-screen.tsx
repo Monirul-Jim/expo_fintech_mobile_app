@@ -17,20 +17,23 @@ import type { Transaction, TransactionCategory } from '@/types/transaction';
 import { groupByDay } from '@/utils/date';
 
 import { TransactionRow } from '../components/transaction-row';
+import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/i18n';
 
-const CATEGORY_FILTER_LABELS: Array<{ key: TransactionCategory | 'ALL'; label: string }> = [
-  { key: 'ALL', label: 'All' },
-  { key: 'TRANSFER', label: 'Transfer' },
-  { key: 'SHOPPING', label: 'Shopping' },
-  { key: 'FOOD', label: 'Food' },
-  { key: 'TRANSPORT', label: 'Transport' },
-  { key: 'ENTERTAINMENT', label: 'Entertainment' },
-  { key: 'INCOME', label: 'Income' },
-  { key: 'BILLS', label: 'Bills' },
-  { key: 'OTHER', label: 'Other' },
+const CATEGORY_FILTERS: Array<{ key: TransactionCategory | 'ALL'; labelKey: TranslationKey }> = [
+  { key: 'ALL', labelKey: 'category.all' },
+  { key: 'TRANSFER', labelKey: 'category.transfer' },
+  { key: 'SHOPPING', labelKey: 'category.shopping' },
+  { key: 'FOOD', labelKey: 'category.food' },
+  { key: 'TRANSPORT', labelKey: 'category.transport' },
+  { key: 'ENTERTAINMENT', labelKey: 'category.entertainment' },
+  { key: 'INCOME', labelKey: 'category.income' },
+  { key: 'BILLS', labelKey: 'category.bills' },
+  { key: 'OTHER', labelKey: 'category.other' },
 ];
 
 export function ActivityScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const [query, setQuery] = useState('');
@@ -65,11 +68,11 @@ export function ActivityScreen() {
         ListHeaderComponent={
           <View style={{ gap: Spacing.three, paddingBottom: Spacing.three }}>
             <Animated.View entering={FadeInDown.duration(400).delay(0)}>
-              <ThemedText type="subtitle">Activity</ThemedText>
+              <ThemedText type="subtitle">{t('activity.title')}</ThemedText>
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(400).delay(60)}>
             <TextField
-              placeholder="Search transactions"
+              placeholder={t('activity.search')}
               value={query}
               onChangeText={setQuery}
               leftAccessory={<Ionicons name="search-outline" size={18} color={theme.textSecondary} />}
@@ -78,7 +81,7 @@ export function ActivityScreen() {
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: Spacing.two }}>
-              {CATEGORY_FILTER_LABELS.map(({ key, label }) => {
+              {CATEGORY_FILTERS.map(({ key, labelKey }) => {
                 const active = categoryFilter === key;
                 return (
                   <Pressable
@@ -93,7 +96,7 @@ export function ActivityScreen() {
                     <ThemedText
                       type="small"
                       style={{ color: active ? theme.onPrimary : theme.text, fontSize: 12 }}>
-                      {label}
+                      {t(labelKey)}
                     </ThemedText>
                   </Pressable>
                 );
@@ -105,8 +108,8 @@ export function ActivityScreen() {
         ListEmptyComponent={
           <EmptyState
             icon={<Ionicons name="receipt-outline" size={32} color={theme.textSecondary} />}
-            title="No transactions found"
-            description="Try a different search or filter"
+            title={t('activity.noneTitle')}
+            description={t('activity.noneDesc')}
           />
         }
         renderSectionHeader={({ section }) => (

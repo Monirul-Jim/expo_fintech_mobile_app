@@ -6,9 +6,16 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
 1. Install dependencies
 
+
+
    ```bash
    npm install
    ```
+cd D:\app
+rmdir /s /q android\app\.cxx
+npx expo run:android
+
+
 
 2. Start the app
 

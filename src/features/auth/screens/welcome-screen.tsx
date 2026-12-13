@@ -14,8 +14,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
+import { useTranslation } from '@/hooks/use-translation';
 
 const ONBOARDING_KEY = 'nexapay_onboarding_seen';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -23,29 +25,29 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SLIDES = [
   {
     icon: 'wallet' as const,
-    title: 'Banking that\nmoves at your speed',
-    subtitle: 'One app for everything money.\nFast, secure, always with you.',
+    title: 'welcome.s1Title',
+    subtitle: 'welcome.s1Sub',
     gradient: ['#0A1628', '#1C2E58'] as const,
     accent: '#8B9FFF',
   },
   {
     icon: 'paper-plane' as const,
-    title: 'Send money\nin seconds',
-    subtitle: 'Transfer funds instantly to anyone,\nanywhere. No delays, no hidden fees.',
+    title: 'welcome.s2Title',
+    subtitle: 'welcome.s2Sub',
     gradient: ['#082040', '#0F3D6B'] as const,
     accent: '#4FC3F7',
   },
   {
     icon: 'stats-chart' as const,
-    title: 'Track every\ndollar you spend',
-    subtitle: 'Real-time insights, smart budgets,\nand spending trends at a glance.',
+    title: 'welcome.s3Title',
+    subtitle: 'welcome.s3Sub',
     gradient: ['#0A2818', '#1A5235'] as const,
     accent: '#3DDC97',
   },
   {
     icon: 'shield-checkmark' as const,
-    title: 'Security you\ncan trust',
-    subtitle: 'Bank-grade encryption, biometric\nlock, and SSL pinning. Always safe.',
+    title: 'welcome.s4Title',
+    subtitle: 'welcome.s4Sub',
     gradient: ['#1A0A2E', '#32166A'] as const,
     accent: '#CE93D8',
   },
@@ -64,6 +66,7 @@ function AnimatedDot({ active }: { active: boolean }) {
 }
 
 export function WelcomeScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -109,15 +112,15 @@ export function WelcomeScreen() {
               <View style={[styles.brandIcon, { backgroundColor: `${slide.accent}30` }]}>
                 <Ionicons name="wallet" size={16} color={slide.accent} />
               </View>
-              <ThemedText type="smallBold" style={styles.brandText}>NexaPay</ThemedText>
+              <ThemedText type="smallBold" style={styles.brandText}>{t('welcome.brand')}</ThemedText>
             </View>
             {!isLast && (
               <Pressable
                 onPress={() => finishOnboarding('/login')}
                 hitSlop={12}
                 style={({ pressed }) => [styles.skipBtn, { opacity: pressed ? 0.6 : 1 }]}>
-                <ThemedText type="small" style={styles.skipText}>Skip</ThemedText>
-                <Ionicons name="chevron-forward" size={14} color="rgba(255,255,255,0.7)" />
+                <ThemedText type="small" style={styles.skipText}>{t('welcome.skip')}</ThemedText>
+                <DirectionalIcon name="chevron-forward" size={14} color="rgba(255,255,255,0.7)" />
               </Pressable>
             )}
           </View>
@@ -154,9 +157,9 @@ export function WelcomeScreen() {
                   entering={i === currentIndex ? FadeInDown.duration(500).delay(200) : undefined}
                   style={styles.textBlock}>
                   <ThemedText style={[styles.slideTitle, { color: '#FFFFFF' }]}>
-                    {s.title}
+                    {t(s.title)}
                   </ThemedText>
-                  <ThemedText style={styles.slideSubtitle}>{s.subtitle}</ThemedText>
+                  <ThemedText style={styles.slideSubtitle}>{t(s.subtitle)}</ThemedText>
                 </Animated.View>
               </View>
             ))}
@@ -183,7 +186,7 @@ export function WelcomeScreen() {
                     { backgroundColor: slide.accent, opacity: pressed ? 0.85 : 1 },
                   ]}>
                   <ThemedText type="smallBold" style={styles.primaryBtnText}>
-                    Get started
+                    {t('welcome.getStarted')}
                   </ThemedText>
                   <Ionicons name="arrow-forward" size={18} color="#0B0B0F" />
                 </Pressable>
@@ -191,7 +194,7 @@ export function WelcomeScreen() {
                   onPress={() => finishOnboarding('/login')}
                   style={({ pressed }) => [styles.ghostBtn, { opacity: pressed ? 0.6 : 1 }]}>
                   <ThemedText type="small" style={styles.ghostBtnText}>
-                    I already have an account
+                    {t('welcome.haveAccount')}
                   </ThemedText>
                 </Pressable>
               </View>
@@ -202,7 +205,7 @@ export function WelcomeScreen() {
                   styles.nextBtn,
                   { backgroundColor: slide.accent, opacity: pressed ? 0.85 : 1 },
                 ]}>
-                <ThemedText type="smallBold" style={styles.primaryBtnText}>Next</ThemedText>
+                <ThemedText type="smallBold" style={styles.primaryBtnText}>{t('welcome.next')}</ThemedText>
                 <Ionicons name="arrow-forward" size={18} color="#0B0B0F" />
               </Pressable>
             )}

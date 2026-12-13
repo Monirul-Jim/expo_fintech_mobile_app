@@ -5,13 +5,13 @@ export function buildChangePinSchema(requireCurrentPin: boolean) {
   return z
     .object({
       currentPin: requireCurrentPin
-        ? z.string().regex(/^\d{4}$/, 'Enter your current 4-digit PIN')
+        ? z.string().regex(/^\d{4}$/, 'validation.pinCurrent')
         : z.string(),
-      pin: z.string().regex(/^\d{4}$/, 'Enter a 4-digit PIN'),
-      confirmPin: z.string().regex(/^\d{4}$/, 'Enter a 4-digit PIN'),
+      pin: z.string().regex(/^\d{4}$/, 'validation.pin'),
+      confirmPin: z.string().regex(/^\d{4}$/, 'validation.pin'),
     })
     .refine((data) => data.pin === data.confirmPin, {
-      message: "PINs don't match",
+      message: 'validation.pinMismatch',
       path: ['confirmPin'],
     });
 }

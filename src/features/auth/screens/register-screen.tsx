@@ -8,18 +8,22 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
+import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-button';
 import { registerSchema, type RegisterFormValues } from '@/features/auth/validation/schemas';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/hooks/use-translation';
 import { getAuthErrorMessage, signUpWithEmail } from '@/services/auth-service';
 import { showInfo } from '@/utils/alerts';
 
 export function RegisterScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -42,7 +46,7 @@ export function RegisterScreen() {
       );
 
       if (requiresEmailConfirmation) {
-        showInfo('Check your email', 'We sent you a confirmation link. Log in once you have confirmed your address.');
+        showInfo(t('register.checkEmailTitle'), t('register.checkEmailMessage'));
         router.replace('/login');
         return;
       }
@@ -56,7 +60,7 @@ export function RegisterScreen() {
       {/* Back button */}
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
@@ -66,10 +70,10 @@ export function RegisterScreen() {
           <Ionicons name="person-add-outline" size={24} color={theme.primary} />
         </IconCircle>
         <ThemedText type="title" style={{ fontSize: 32, lineHeight: 38 }}>
-          Create account
+          {t('register.title')}
         </ThemedText>
         <ThemedText type="default" themeColor="textSecondary">
-          Open a NexaPay wallet in minutes
+          {t('register.subtitle')}
         </ThemedText>
       </Animated.View>
 
@@ -80,7 +84,7 @@ export function RegisterScreen() {
           name="fullName"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Full name"
+              label={t('register.fullName')}
               placeholder="Jane Doe"
               value={value}
               onChangeText={onChange}
@@ -95,7 +99,7 @@ export function RegisterScreen() {
           name="email"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Email"
+              label={t('login.email')}
               placeholder="you@example.com"
               autoCapitalize="none"
               keyboardType="email-address"
@@ -112,14 +116,14 @@ export function RegisterScreen() {
           name="password"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Password"
+              label={t('login.password')}
               placeholder="••••••••"
               secureTextEntry={!showPassword}
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
               error={errors.password?.message}
-              helperText={errors.password ? undefined : 'At least 8 characters'}
+              helperText={errors.password ? undefined : t('register.passwordHint')}
               rightAccessory={
                 <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={8}>
                   <Ionicons
@@ -138,7 +142,7 @@ export function RegisterScreen() {
           name="confirmPassword"
           render={({ field: { onChange, onBlur, value } }) => (
             <TextField
-              label="Confirm password"
+              label={t('register.confirmPassword')}
               placeholder="••••••••"
               secureTextEntry={!showPassword}
               value={value}
@@ -159,7 +163,12 @@ export function RegisterScreen() {
 
       {/* Submit */}
       <Animated.View entering={FadeInDown.duration(400).delay(240)}>
-        <Button label="Create account" onPress={() => handleSubmit(onSubmit)()} loading={isSubmitting} />
+        <Button label={t('register.title')} onPress={() => handleSubmit(onSubmit)()} loading={isSubmitting} />
+      </Animated.View>
+
+      {/* Google */}
+      <Animated.View entering={FadeInDown.duration(400).delay(270)} style={{ flexDirection: 'row' }}>
+        <GoogleSignInButton onError={setFormError} />
       </Animated.View>
 
       {/* Terms */}

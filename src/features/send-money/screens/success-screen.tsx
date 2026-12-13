@@ -26,6 +26,8 @@ import { Spacing, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney, money } from '@/types/money';
 import type { Recipient } from '@/types/user';
+import { getActiveLocale } from '@/i18n';
+import { useTranslation } from '@/hooks/use-translation';
 
 export type SuccessScreenProps = {
   recipient: Recipient;
@@ -97,6 +99,7 @@ function ConfettiParticle({ delay, angle, distance, color }: { delay: number; an
 }
 
 export function SuccessScreen({ recipient, amountInCents }: SuccessScreenProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
 
@@ -142,14 +145,18 @@ export function SuccessScreen({ recipient, amountInCents }: SuccessScreenProps) 
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Successfully sent ${formatMoney(money(amountInCents))} to ${recipient.fullName} via NexaPay. Ref: #TXN-${Math.floor(100000 + Math.random() * 900000)}`,
+        message: t('send.shareMessage', {
+          amount: formatMoney(money(amountInCents)),
+          name: recipient.fullName,
+          ref: Math.floor(100000 + Math.random() * 900000),
+        }),
       });
     } catch (e) {
       // Ignore share error
     }
   };
 
-  const txnDate = new Date().toLocaleDateString('en-US', {
+  const txnDate = new Date().toLocaleDateString(getActiveLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -187,7 +194,7 @@ export function SuccessScreen({ recipient, amountInCents }: SuccessScreenProps) 
           <View style={[styles.badge, { backgroundColor: theme.successMuted }]}>
             <Ionicons name="checkmark-circle" size={16} color={theme.success} />
             <ThemedText type="small" style={{ color: theme.success, fontWeight: '700' }}>
-              Transfer Successful
+              {t('send.successTitle')}
             </ThemedText>
           </View>
 
@@ -196,7 +203,7 @@ export function SuccessScreen({ recipient, amountInCents }: SuccessScreenProps) 
           </ThemedText>
 
           <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            Money successfully transferred to {recipient.fullName}
+            {t('send.successDesc', { name: recipient.fullName })}
           </ThemedText>
         </Animated.View>
 
@@ -215,25 +222,25 @@ export function SuccessScreen({ recipient, amountInCents }: SuccessScreenProps) 
 
             <View style={styles.detailRow}>
               <ThemedText type="small" themeColor="textSecondary">
-                Date & Time
+                {t('common.dateTime')}
               </ThemedText>
               <ThemedText type="smallSemiBold">{txnDate}</ThemedText>
             </View>
 
             <View style={styles.detailRow}>
               <ThemedText type="small" themeColor="textSecondary">
-                Transaction Fee
+                {t('send.txnFee')}
               </ThemedText>
               <ThemedText type="smallSemiBold" style={{ color: theme.success }}>
-                Free (৳0.00)
+                {t('common.freeZero')}
               </ThemedText>
             </View>
 
             <View style={styles.detailRow}>
               <ThemedText type="small" themeColor="textSecondary">
-                Payment Method
+                {t('send.paymentMethod')}
               </ThemedText>
-              <ThemedText type="smallSemiBold">NexaPay Wallet</ThemedText>
+              <ThemedText type="smallSemiBold">{t('common.nexapayWallet')}</ThemedText>
             </View>
           </Surface>
         </Animated.View>
@@ -242,13 +249,13 @@ export function SuccessScreen({ recipient, amountInCents }: SuccessScreenProps) 
       {/* Buttons */}
       <Animated.View entering={FadeInUp.delay(500).duration(400)} style={styles.buttonRow}>
         <Button
-          label="Share Receipt"
+          label={t('common.shareReceipt')}
           variant="outline"
           onPress={handleShare}
           style={{ flex: 1 }}
         />
         <Button
-          label="Done"
+          label={t('common.done')}
           onPress={() => router.replace('/(app)')}
           style={{ flex: 1 }}
         />

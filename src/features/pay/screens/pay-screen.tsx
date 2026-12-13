@@ -15,6 +15,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { payMerchant } from '@/services/purchase-service';
 import { formatMoney, money } from '@/types/money';
 import type { Recipient } from '@/types/user';
+import { useTranslation } from '@/hooks/use-translation';
 
 type Tab = 'myCode' | 'scan';
 const MAX_DIGITS = 8;
@@ -51,6 +53,7 @@ function nextLocalTransactionId() {
 }
 
 export function PayScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const user = useAppSelector(selectCurrentUser);
@@ -73,15 +76,15 @@ export function PayScreen() {
     <ScreenContainer scrollable={false}>
       <Animated.View entering={FadeInDown.duration(400).delay(0)} style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
-        <ThemedText type="subtitle">Pay</ThemedText>
+        <ThemedText type="subtitle">{t('pay.title')}</ThemedText>
         <View style={{ width: 24 }} />
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(60)} style={[styles.segmentRow, { backgroundColor: theme.backgroundElement }]}>
-        <SegmentButton label="My code" active={tab === 'myCode'} onPress={() => setTab('myCode')} />
-        <SegmentButton label="Scan to pay" active={tab === 'scan'} onPress={() => setTab('scan')} />
+        <SegmentButton label={t('pay.myCode')} active={tab === 'myCode'} onPress={() => setTab('myCode')} />
+        <SegmentButton label={t('pay.scan')} active={tab === 'scan'} onPress={() => setTab('scan')} />
       </Animated.View>
 
       {tab === 'myCode' ? (
@@ -91,10 +94,10 @@ export function PayScreen() {
           </View>
           <ThemedText type="smallBold">{user?.fullName ?? 'NexaPay Member'}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            Share this code so others can pay you instantly
+            {t('pay.shareHint')}
           </ThemedText>
           <Button
-            label="Share my code"
+            label={t('pay.shareCode')}
             variant="secondary"
             onPress={() => Share.share({ message: qrValue })}
           />
@@ -133,6 +136,7 @@ function SegmentButton({
 type ScanStage = 'scanning' | 'found' | 'merchant';
 
 function ScanTab({ onFound, onDone }: { onFound: (recipient: Recipient) => void; onDone: () => void }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [stage, setStage] = useState<ScanStage>('scanning');
@@ -163,7 +167,7 @@ function ScanTab({ onFound, onDone }: { onFound: (recipient: Recipient) => void;
       <View style={styles.centeredMessage}>
         <Ionicons name="camera-outline" size={40} color={theme.textSecondary} />
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          QR scanning works on the iOS/Android app — try it on a device.
+          {t('pay.webScan')}
         </ThemedText>
       </View>
     );
@@ -176,9 +180,9 @@ function ScanTab({ onFound, onDone }: { onFound: (recipient: Recipient) => void;
       <View style={styles.centeredMessage}>
         <Ionicons name="camera-outline" size={40} color={theme.textSecondary} />
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          Camera access is needed to scan payment codes
+          {t('pay.cameraNeeded')}
         </ThemedText>
-        <Button label="Grant camera access" onPress={requestPermission} fullWidth={false} />
+        <Button label={t('kyc.grant')} onPress={requestPermission} fullWidth={false} />
       </View>
     );
   }
@@ -217,7 +221,7 @@ function ScanTab({ onFound, onDone }: { onFound: (recipient: Recipient) => void;
               {foundRecipient.fullName}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-              Recipient found — opening amount…
+              {t('pay.found')}
             </ThemedText>
           </Animated.View>
         </View>
@@ -245,6 +249,7 @@ type MerchantStage = 'details' | 'processing' | 'success' | 'declined';
 
 /** Demo "pay a merchant" checkout — for any scanned QR that isn't another NexaPay user's code. */
 function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: () => void }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const notify = useNotify();
@@ -280,7 +285,7 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
         dispatch(
           addRealTransaction({
             id: nextLocalTransactionId(),
-            title: `Declined at ${name}`,
+            title: t('pay.declinedAt', { name }),
             subtitle: result.message,
             amount: money(-amountInCents),
             direction: 'DEBIT',
@@ -289,7 +294,7 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
             occurredAt: new Date().toISOString(),
           }),
         );
-        notify({ kind: 'security', title: 'Payment declined', body: `${name}: ${result.message}` });
+        notify({ kind: 'security', title: t('pay.declined'), body: `${name}: ${result.message}` });
         setStage('declined');
         return;
       }
@@ -298,7 +303,7 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
       dispatch(
         addRealTransaction({
           id: nextLocalTransactionId(),
-          title: `Paid at ${name}`,
+          title: t('pay.paidAt', { name }),
           amount: money(-amountInCents),
           direction: 'DEBIT',
           status: 'COMPLETED',
@@ -308,14 +313,14 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
       );
       notify({
         kind: 'transaction',
-        title: 'Payment successful',
-        body: `You paid ${formatMoney(money(amountInCents))} at ${name}`,
+        title: t('pay.success'),
+        body: t('pay.successBody', { amount: formatMoney(money(amountInCents)), name }),
       });
       setStage('success');
     } catch (error) {
-      const reason = error instanceof Error ? error.message : 'Payment declined.';
+      const reason = error instanceof Error ? error.message : t('pay.declinedGeneric');
       setDeclineReason(reason);
-      notify({ kind: 'security', title: 'Payment declined', body: `${name}: ${reason}` });
+      notify({ kind: 'security', title: t('pay.declined'), body: `${name}: ${reason}` });
       setStage('declined');
     }
   };
@@ -326,7 +331,7 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
         <IconCircle size={64} backgroundColor="primaryMuted">
           <Ionicons name="card-outline" size={28} color={theme.primary} />
         </IconCircle>
-        <ThemedText type="subtitle">Processing…</ThemedText>
+        <ThemedText type="subtitle">{t('pay.processing')}</ThemedText>
       </View>
     );
   }
@@ -338,12 +343,12 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
           <IconCircle size={72} backgroundColor="successMuted">
             <Ionicons name="checkmark" size={36} color={theme.success} />
           </IconCircle>
-          <ThemedText type="subtitle">Payment successful</ThemedText>
+          <ThemedText type="subtitle">{t('pay.success')}</ThemedText>
           <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            {formatMoney(money(amountInCents))} paid at {merchantName.trim()}
+            {t('pay.successBody', { amount: formatMoney(money(amountInCents)), name: merchantName.trim() })}
           </ThemedText>
         </Animated.View>
-        <Button label="Done" onPress={onDone} />
+        <Button label={t('common.done')} onPress={onDone} />
       </View>
     );
   }
@@ -355,13 +360,13 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
           <IconCircle size={72} backgroundColor="dangerMuted">
             <Ionicons name="close" size={36} color={theme.danger} />
           </IconCircle>
-          <ThemedText type="subtitle">Payment declined</ThemedText>
+          <ThemedText type="subtitle">{t('pay.declined')}</ThemedText>
           <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
             {declineReason}
           </ThemedText>
         </Animated.View>
-        <Button label="Try again" variant="secondary" onPress={() => setStage('details')} />
-        <Button label="Cancel" variant="ghost" onPress={onCancel} />
+        <Button label={t('kyc.tryAgain')} variant="secondary" onPress={() => setStage('details')} />
+        <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />
       </View>
     );
   }
@@ -369,12 +374,12 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
   return (
     <View style={{ flex: 1, gap: Spacing.three }}>
       <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-        QR code scanned — enter payment details
+        {t('pay.scanned')}
       </ThemedText>
 
       <TextField
-        label="What are you paying for?"
-        placeholder="e.g. Shopping"
+        label={t('pay.for')}
+        placeholder={t('pay.forPlaceholder')}
         value={merchantName}
         onChangeText={setMerchantName}
       />
@@ -387,8 +392,8 @@ function MerchantPayFlow({ onCancel, onDone }: { onCancel: () => void; onDone: (
 
       <AmountKeypad onKeyPress={handleKeyPress} />
 
-      <Button label="Pay" onPress={handlePay} disabled={!canPay} />
-      <Button label="Cancel" variant="ghost" onPress={onCancel} />
+      <Button label={t('pay.title')} onPress={handlePay} disabled={!canPay} />
+      <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} />
     </View>
   );
 }
@@ -439,7 +444,7 @@ const styles = StyleSheet.create({
   scanLine: {
     position: 'absolute',
     left: 0,
-    right: 0,
+    end: 0,
     height: 2,
     backgroundColor: '#3DDC97',
   },
@@ -447,7 +452,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    right: 0,
+    end: 0,
     bottom: 0,
     backgroundColor: 'rgba(0,0,0,0.45)',
     alignItems: 'center',
@@ -468,7 +473,7 @@ const styles = StyleSheet.create({
   },
   foundCheck: {
     position: 'absolute',
-    right: -4,
+    end: -4,
     bottom: -4,
   },
   centeredMessage: {

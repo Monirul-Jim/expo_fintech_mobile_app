@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { IconCircle } from '@/components/ui/icon-circle';
@@ -18,8 +19,10 @@ import { selectPrimaryCard } from '@/redux/feature/cardsSlice';
 import { setCardFrozenState, selectWallet } from '@/redux/feature/walletSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setCardFrozen } from '@/services/wallet-service';
+import { useTranslation } from '@/hooks/use-translation';
 
 export function ReportCardScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -39,11 +42,11 @@ export function ReportCardScreen() {
       dispatch(setCardFrozenState({ isFrozen: true, isReportedLost: true }));
       notify({
         kind: 'security',
-        title: 'Card reported lost or stolen',
-        body: `•••• ${card.last4} is frozen. No new transactions will be approved.`,
+        title: t('report.reportedTitle'),
+        body: t('report.reportedBody', { last4: card.last4 }),
       });
     } catch (reportError) {
-      setError(reportError instanceof Error ? reportError.message : 'Could not report this card.');
+      setError(reportError instanceof Error ? reportError.message : t('report.reportError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -58,11 +61,11 @@ export function ReportCardScreen() {
       dispatch(setCardFrozenState({ isFrozen: false, isReportedLost: false }));
       notify({
         kind: 'security',
-        title: 'Report undone',
-        body: `•••• ${card.last4} is active again.`,
+        title: t('report.undoTitle'),
+        body: t('report.undoBody', { last4: card.last4 }),
       });
     } catch (undoError) {
-      setError(undoError instanceof Error ? undoError.message : 'Could not undo the report.');
+      setError(undoError instanceof Error ? undoError.message : t('report.undoError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -76,10 +79,10 @@ export function ReportCardScreen() {
             <Ionicons name="snow-outline" size={36} color={theme.danger} />
           </IconCircle>
           <ThemedText type="subtitle" style={{ textAlign: 'center' }}>
-            Card reported lost or stolen
+            {t('report.reportedTitle')}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            •••• {card.last4} is frozen. No sends, payments, or purchases will be approved until you undo this.
+            {t('report.frozenDetail', { last4: card.last4 })}
           </ThemedText>
         </View>
 
@@ -89,8 +92,8 @@ export function ReportCardScreen() {
           </ThemedText>
         ) : null}
 
-        <Button label="Undo — this was a mistake" variant="secondary" onPress={handleUndo} loading={isSubmitting} />
-        <Button label="Done" onPress={() => router.replace('/(app)/cards')} />
+        <Button label={t('report.undoButton')} variant="secondary" onPress={handleUndo} loading={isSubmitting} />
+        <Button label={t('common.done')} onPress={() => router.replace('/(app)/cards')} />
       </ScreenContainer>
     );
   }
@@ -99,7 +102,7 @@ export function ReportCardScreen() {
     <ScreenContainer>
       <Animated.View entering={FadeInDown.duration(400).delay(0)}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
         </Pressable>
       </Animated.View>
 
@@ -108,10 +111,10 @@ export function ReportCardScreen() {
           <Ionicons name="warning-outline" size={28} color={theme.danger} />
         </IconCircle>
         <ThemedText type="subtitle" style={{ textAlign: 'center' }}>
-          Report card lost or stolen
+          {t('report.title')}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          •••• {card.last4} will be blocked immediately
+          {t('report.willBlock', { last4: card.last4 })}
         </ThemedText>
       </Animated.View>
 
@@ -123,8 +126,8 @@ export function ReportCardScreen() {
               <Ionicons name="snow-outline" size={20} color={theme.danger} />
             </IconCircle>
           }
-          title="Card frozen immediately"
-          subtitle="No new transactions will be approved"
+          title={t('report.frozenNow')}
+          subtitle={t('report.frozenNowHint')}
         />
         <ListRow
           leading={
@@ -132,8 +135,8 @@ export function ReportCardScreen() {
               <Ionicons name="arrow-undo-outline" size={20} color={theme.primary} />
             </IconCircle>
           }
-          title="Made a mistake?"
-          subtitle="You can undo this from the same screen"
+          title={t('report.mistake')}
+          subtitle={t('report.mistakeHint')}
         />
       </Surface>
       </Animated.View>
@@ -145,7 +148,7 @@ export function ReportCardScreen() {
           </ThemedText>
         ) : null}
         <Button
-          label="Freeze & report card"
+          label={t('report.freezeReport')}
           variant="danger"
           onPress={handleReport}
           loading={isSubmitting}

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { FlatList, Pressable, Switch, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { ThemedText } from '@/components/themed-text';
 import { IconCircle } from '@/components/ui/icon-circle';
 import { ListRow } from '@/components/ui/list-row';
@@ -14,11 +15,13 @@ import { useTheme } from '@/hooks/use-theme';
 import { selectPockets, selectRoundUps, setRoundUpsEnabled } from '@/redux/feature/pocketsSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import type { Pocket } from '@/types/pocket';
+import { useTranslation } from '@/hooks/use-translation';
 
 const ADD_TILE = { id: '__add__' } as const;
 type GridItem = Pocket | typeof ADD_TILE;
 
 export function PocketsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
   const dispatch = useAppDispatch();
@@ -41,15 +44,15 @@ export function PocketsScreen() {
           <View style={{ gap: Spacing.four, paddingBottom: Spacing.four }}>
             <Animated.View entering={FadeInDown.duration(400).delay(0)}>
               <Pressable onPress={() => router.back()} hitSlop={12} style={{ alignSelf: 'flex-start' }}>
-                <Ionicons name="chevron-back" size={24} color={theme.text} />
+                <DirectionalIcon name="chevron-back" size={24} color={theme.text} />
               </Pressable>
             </Animated.View>
 
             <Animated.View entering={FadeInDown.duration(400).delay(60)}>
               <View style={{ gap: Spacing.one }}>
-                <ThemedText type="subtitle">Pockets</ThemedText>
+                <ThemedText type="subtitle">{t('pockets.title')}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  Set money aside for what matters
+                  {t('pockets.hint')}
                 </ThemedText>
               </View>
             </Animated.View>
@@ -62,11 +65,11 @@ export function PocketsScreen() {
                     <Ionicons name="sync-outline" size={20} color={theme.success} />
                   </IconCircle>
                 }
-                title="Round up purchases"
+                title={t('pockets.roundUp')}
                 subtitle={
                   roundUpPocket
-                    ? `Spare change goes to ${roundUpPocket.name}`
-                    : 'Save spare change on every purchase'
+                    ? t('pockets.roundUpTo', { name: roundUpPocket.name })
+                    : t('pockets.roundUpHint')
                 }
                 trailing={
                   <Switch
@@ -102,7 +105,7 @@ export function PocketsScreen() {
                 <Ionicons name="add" size={20} color={theme.text} />
               </IconCircle>
               <ThemedText type="small" themeColor="textSecondary">
-                New pocket
+                {t('pockets.new')}
               </ThemedText>
             </Pressable>
           ) : (

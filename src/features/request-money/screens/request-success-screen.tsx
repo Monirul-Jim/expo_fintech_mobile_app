@@ -11,6 +11,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney, money } from '@/types/money';
 import type { Recipient } from '@/types/user';
+import { useTranslation } from '@/hooks/use-translation';
 
 export type RequestSuccessScreenProps = {
   payer: Recipient;
@@ -18,6 +19,7 @@ export type RequestSuccessScreenProps = {
 };
 
 export function RequestSuccessScreen({ payer, amountInCents }: RequestSuccessScreenProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
 
@@ -29,15 +31,15 @@ export function RequestSuccessScreen({ payer, amountInCents }: RequestSuccessScr
         </IconCircle>
 
         <ThemedText type="subtitle" style={{ textAlign: 'center' }}>
-          Request sent!
+          {t('request.success')}
         </ThemedText>
         <ThemedText type="default" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-          {payer.fullName} will be notified to send {formatMoney(money(amountInCents))}
+          {t('request.successDesc', { name: payer.fullName, amount: formatMoney(money(amountInCents)) })}
         </ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(400).delay(200)}>
-        <Button label="Done" onPress={() => router.replace('/(app)')} />
+        <Button label={t('common.done')} onPress={() => router.replace('/(app)')} />
       </Animated.View>
     </ScreenContainer>
   );
