@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "739057873720",
+    "project_id": "nexapay-435ae",
+    "storage_bucket": "nexapay-435ae.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:739057873720:android:a03e32e578670323ca47cd",
+        "android_client_info": {
+          "package_name": "com.nexapay.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHy7vugiFYL3kvsDtSuakiaEWDE3KR6A4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
